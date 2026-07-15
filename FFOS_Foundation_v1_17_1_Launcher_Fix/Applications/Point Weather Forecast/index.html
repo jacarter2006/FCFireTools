@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FFOS Point Weather Forecast v1.0</title>
+<style>
+  :root{--bg:#f5f7f8;--panel:#fff;--ink:#172026;--muted:#5b6770;--line:#d6dde2;--accent:#176b3a;--accent2:#eaf4ee;--warn:#fff4df;--bad:#ffe9e6;}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,#0f4b2a,#247a45);color:#fff;padding:18px 24px;border-bottom:4px solid #07351d}
+  header h1{margin:0;font-size:24px} header p{margin:6px 0 0;font-size:13px;opacity:.95}
+  main{max-width:1220px;margin:18px auto;padding:0 14px 32px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:16px}
+  h2{font-size:18px;margin:0 0 12px;color:#143922}.small{font-size:12px;color:var(--muted)}
+  label{display:block;font-weight:700;font-size:13px;margin:9px 0 5px} input,select,textarea,button{font-family:inherit;font-size:14px}
+  input[type=file],input[type=text],input[type=date],input[type=number],select,textarea{width:100%;border:1px solid #c7d0d6;border-radius:8px;padding:9px;background:white}
+  textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;font-size:13px}
+  button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700}.primary{background:var(--accent);color:#fff}.secondary{background:#e7ecef;color:#172026}.ghost{background:#fff;border:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .notice{border-left:4px solid var(--accent);background:var(--accent2);padding:10px;border-radius:8px;margin:10px 0}.warn{border-left-color:#c47900;background:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:12px;background:#fff} th,td{border:1px solid var(--line);padding:6px 7px;text-align:left;white-space:nowrap} th{background:#edf2f4;position:sticky;top:0;z-index:1}.tablewrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}
+  .mapgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.mapgrid label{margin:0}.pill{display:inline-block;padding:2px 7px;border-radius:999px;background:#eef3f5;border:1px solid var(--line);font-size:12px;margin-right:4px}
+  footer{text-align:center;color:#64727b;font-size:12px;margin-top:20px}.hide{display:none}.ok{color:#176b3a;font-weight:700}.err{color:#b42318;font-weight:700}
+  @media(max-width:850px){.grid,.row,.row2,.mapgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>FFOS Point Weather Forecast</h1>
+  <p>Forestry Fire Operations Suite · Converts BoM IWF PDFs, Excel workbooks, weather CSV data, pasted text, or forecast images into the Point Weather Forecast CSV template.</p>
+</header>
+
+<div style="max-width:1220px;margin:12px auto 0;padding:0 14px">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #d6dde2;border-radius:10px;padding:9px 12px;font-size:12px;color:#44515a">
+    <span><strong>FFOS module:</strong> Point Weather Forecast</span>
+    <span><strong>Status:</strong> Production Candidate</span>
+    <span><strong>Module version:</strong> 1.0</span>
+  </div>
+</div>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>1. Source weather data</h2>
+      <div class="notice">Use a BoM Incident Weather Forecast PDF, Excel workbook, CSV file, image/screenshot, or paste the tabular section copied from a PDF. PDF, Excel and OCR features use browser-based libraries; if your network blocks those libraries, use CSV or paste-table fallback.</div>
+      <label>Upload BoM IWF PDF</label>
+      <input id="pdfFile" type="file" accept="application/pdf,.pdf" />
+      <div class="actions"><button class="secondary" id="loadPdfBtn">Load IWF PDF</button><button class="ghost" id="showPdfTextBtn" disabled>Show extracted PDF text</button></div>
+      <label>Upload Excel workbook or weather CSV</label>
+      <input id="weatherFile" type="file" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" />
+      <div class="actions"><button class="secondary" id="loadWeatherBtn">Load Excel / CSV</button><button class="ghost" id="sampleBtn">Load example from attached IWF</button></div>
+      <label>Upload forecast image or screenshot</label>
+      <input id="imageFile" type="file" accept="image/*" />
+      <div class="actions"><button class="secondary" id="loadImageBtn">Read image with OCR</button><button class="ghost" id="pasteOcrBtn">Use OCR text in paste box</button></div>
+      <p id="ocrStatus" class="small"></p>
+      <label>Or paste BoM IWF table text</label>
+      <textarea id="pasteText" placeholder="Paste rows like:&#10;0900 22 11 50 NW 30 40 NW 50 4 1200 8 0"></textarea>
+      <div class="actions"><button class="secondary" id="parsePasteBtn">Parse pasted IWF table</button></div>
+      <p id="sourceStatus" class="small"></p>
+    </section>
+
+    <section class="card">
+      <h2>2. Template and details</h2>
+      <label>Point Forecast Template CSV (optional)</label>
+      <input id="templateFile" type="file" accept=".csv,text/csv" />
+      <div class="actions"><button class="secondary" id="loadTemplateBtn">Load template</button><button class="ghost" id="defaultTemplateBtn">Use built-in template</button></div>
+      <div class="row">
+        <div><label>Forecast start date</label><input id="startDate" type="date" /></div>
+        <div><label>Input Lat</label><input id="inputLat" type="number" step="0.000001" placeholder="-31.843" /></div>
+        <div><label>Input Lon</label><input id="inputLon" type="number" step="0.000001" placeholder="151.551" /></div>
+      </div>
+      <div class="row">
+        <div><label>Input Elev</label><input id="inputElev" type="number" step="1" placeholder="1200" /></div>
+        <div><label>Grid Lat</label><input id="gridLat" type="number" step="0.000001" /></div>
+        <div><label>Grid Lon</label><input id="gridLon" type="number" step="0.000001" /></div>
+      </div>
+      <div class="row2">
+        <div><label>Grid Elev</label><input id="gridElev" type="number" step="1" /></div>
+        <div><label>Fine fuel moisture rounding</label><select id="ffmRound"><option value="1">1 decimal</option><option value="0">whole number</option><option value="2">2 decimals</option></select></div>
+      </div>
+      <p id="templateStatus" class="small"></p>
+    </section>
+
+    <section class="card full">
+      <h2>3. Column mapping</h2>
+      <div class="mapgrid" id="mappingGrid"></div>
+      <div class="actions"><button class="primary" id="generateBtn">Generate Point Forecast</button><button class="secondary" id="downloadBtn" disabled>Download CSV</button><button class="ghost" id="copyBtn" disabled>Copy CSV to clipboard</button></div>
+      <p id="generateStatus" class="small"></p>
+    </section>
+
+    <section class="card full">
+      <h2>Preview</h2>
+      <div id="summary"></div>
+      <div class="tablewrap"><table id="previewTable"><thead></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+  <footer>FFOS Point Weather Forecast v1.0 · Migrated from Point Weather Forecast Generator v1.2</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const outputHeaders = ['Local Date','Local Time','Temp (C)','RH (%)','Wind Dir','Wind Speed (km/h)','Drought Factor','Wind Max in Hour(km/h)','Prescribed Burn','Daily Precip 50%','Flame Height','Fuel Moisture','FBI'];
+const required = {
+  date:['date','local date','forecast date'], time:['time','local time','hour'], temp:['temp','temperature','temp (c)','air temp'], rh:['rh','relative humidity','humidity'], windDir:['wind dir','dir','direction'], windSpeed:['wind speed','speed','10 m wind speed','wind km/h'], df:['drought factor','df'], gust:['gust','wind max','wind max in hour','max wind'], prescribed:['prescribed burn'], precip:['precip','rain'], flame:['flame height'], ffm:['fuel moisture','fine fuel moisture','ffm'], fbi:['fbi','fire behaviour index']
+};
+let weatherRows=[], weatherHeaders=[], templateRows=null, outputCsv='', lastPdfText='';
+function byId(id){return document.getElementById(id)}
+function clean(s){return String(s??'').replace(/^\uFEFF/,'').trim()}
+function norm(s){return clean(s).toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim()}
+function parseCSV(text){
+  const rows=[]; let row=[], val='', q=false;
+  for(let i=0;i<text.length;i++){const c=text[i], n=text[i+1];
+    if(q){ if(c==='"'&&n==='"'){val+='"';i++} else if(c==='"'){q=false} else val+=c; }
+    else { if(c==='"') q=true; else if(c===','){row.push(val);val=''} else if(c==='\n'){row.push(val);rows.push(row);row=[];val=''} else if(c!=='\r') val+=c; }
+  }
+  if(val.length||row.length){row.push(val);rows.push(row)} return rows;
+}
+function toCSV(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+function rowsToObjects(rows){
+  if(!rows.length) return {headers:[], data:[]};
+  const headers=rows[0].map(clean); return {headers, data:rows.slice(1).filter(r=>r.some(c=>clean(c)!='')).map(r=>Object.fromEntries(headers.map((h,i)=>[h,clean(r[i])]))) };
+}
+function detectHeaderRows(rows){
+  // Find first row with at least temp/time style words
+  let best=0, score=-1;
+  rows.forEach((r,i)=>{const txt=norm(r.join(' ')); let s=0; ['time','temp','rh','wind','gust','fbi'].forEach(k=>{if(txt.includes(k))s++}); if(s>score){score=s;best=i}});
+  return rows.slice(best);
+}
+
+function monthNameToNumber(name){const months={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12}; return months[String(name).toLowerCase()]||null}
+function isoDateFromWords(day,month,year){const m=monthNameToNumber(month); if(!m)return ''; return `${year}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
+function applyMetaFromIwfText(text, rows){
+  const start=text.match(/commencing\s+\d{3,4}\s+hours\s+\w+\s+(\d{1,2})\s+(\w+)\s+(\d{4})/i) || text.match(/Issued at[^\n]*\w+\s+(\d{1,2})\s+(\w+)\s+(\d{4})/i);
+  if(start) byId('startDate').value=isoDateFromWords(start[1],start[2],start[3]);
+  const ll=text.match(/Latitude\/Longitude:\s*([-+]?\d+(?:\.\d+)?)\s+([-+]?\d+(?:\.\d+)?)/i); if(ll){byId('inputLat').value=ll[1]; byId('inputLon').value=ll[2];}
+  const elev=text.match(/Elevation \(metres ASL\):\s*(\d+)(?:\s*-\s*(\d+))?/i); if(elev){byId('inputElev').value=elev[2]||elev[1];}
+  const df=text.match(/Drought factor:\s*(\d+(?:\.\d+)?)/i); if(df){ rows.forEach(r=>{ if(!r['Drought Factor']) r['Drought Factor']=df[1]; }); }
+}
+async function extractPdfText(file){
+  if(!window.pdfjsLib) throw new Error('PDF reader library could not be loaded. If internet/CDN access is blocked, open the PDF, copy the forecast table text and use the paste option.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const data=await file.arrayBuffer(); const pdf=await pdfjsLib.getDocument({data}).promise; let pages=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p); const content=await page.getTextContent();
+    const items=content.items.map(it=>({str:it.str, x:it.transform[4], y:it.transform[5]})).filter(it=>it.str && it.str.trim());
+    items.sort((a,b)=> Math.abs(b.y-a.y)>2 ? b.y-a.y : a.x-b.x);
+    const lines=[]; let curY=null, cur=[];
+    for(const it of items){ if(curY===null || Math.abs(it.y-curY)<=2){cur.push(it); curY = curY===null ? it.y : curY;} else {cur.sort((a,b)=>a.x-b.x); lines.push(cur.map(x=>x.str).join(' ')); cur=[it]; curY=it.y;} }
+    if(cur.length){cur.sort((a,b)=>a.x-b.x); lines.push(cur.map(x=>x.str).join(' '));}
+    pages.push(lines.join('\n'));
+  }
+  return pages.join('\n');
+}
+
+async function loadExcelOrCsv(){
+  try{
+    const f=byId('weatherFile').files[0]; if(!f) throw new Error('No weather file selected.');
+    const name=f.name.toLowerCase();
+    if(name.endsWith('.xlsx') || name.endsWith('.xls')){
+      if(!window.XLSX) throw new Error('Excel reader library could not be loaded. If internet/CDN access is blocked, open the workbook in Excel and save as CSV, then upload the CSV.');
+      byId('sourceStatus').innerHTML='Reading Excel workbook...';
+      const buf=await f.arrayBuffer();
+      const wb=XLSX.read(buf,{type:'array'});
+      let bestSheet=null, bestAoA=null, bestScore=-1;
+      for(const sheetName of wb.SheetNames){
+        const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:''});
+        const sample=aoa.slice(0,30).map(r=>r.join(' ')).join(' ').toLowerCase();
+        let score=0; ['time','temp','temperature','rh','humidity','wind','gust','fbi','drought'].forEach(k=>{ if(sample.includes(k)) score++; });
+        const nonEmpty=aoa.filter(r=>r.some(c=>String(c).trim()!=='')).length; score += Math.min(nonEmpty/20,2);
+        if(score>bestScore){bestScore=score; bestSheet=sheetName; bestAoA=aoa;}
+      }
+      if(!bestAoA) throw new Error('No worksheet data found.');
+      const trimmed=detectHeaderRows(bestAoA.map(r=>r.map(clean))).filter(r=>r.some(c=>clean(c)!==''));
+      const {headers,data}=rowsToObjects(trimmed);
+      if(!headers.length || !data.length) throw new Error('Could not detect a usable weather table in the Excel workbook.');
+      setWeather(headers,data,`Excel loaded from sheet: ${bestSheet}.`);
+    } else {
+      const txt=await readFileInput(byId('weatherFile')); const parsed=rowsToObjects(detectHeaderRows(parseCSV(txt))); setWeather(parsed.headers,parsed.data,'CSV loaded.');
+    }
+  }catch(e){byId('sourceStatus').innerHTML=`<span class="err">${e.message||e}</span>`}
+}
+async function loadImageOcr(){
+  try{
+    const f=byId('imageFile').files[0]; if(!f) throw new Error('No image selected.');
+    if(!window.Tesseract) throw new Error('OCR library could not be loaded. If internet/CDN access is blocked, use a screenshot OCR tool, paste the recognised text into the paste box, then click Parse pasted IWF table.');
+    byId('ocrStatus').innerHTML='Reading image. This may take 20–60 seconds for large screenshots...';
+    const result=await Tesseract.recognize(f,'eng',{logger:m=>{ if(m.status) byId('ocrStatus').innerHTML=`OCR: ${m.status} ${m.progress?Math.round(m.progress*100)+'%':''}`; }});
+    const text=(result.data && result.data.text) ? result.data.text : '';
+    byId('pasteText').value=text;
+    byId('ocrStatus').innerHTML='<span class="ok">OCR complete. Text placed in paste box.</span>';
+    const rows=parseBomPaste(text);
+    if(rows.length){ setWeather(Object.keys(rows[0]),rows,'Image OCR parsed.'); }
+    else { byId('sourceStatus').innerHTML='<span class="err">OCR completed, but no forecast table rows were detected. Review/correct the text in the paste box, then click Parse pasted IWF table.</span>'; }
+  }catch(e){byId('ocrStatus').innerHTML=`<span class="err">${e.message||e}</span>`}
+}
+
+async function loadPdf(){
+  try{
+    const f=byId('pdfFile').files[0]; if(!f) throw new Error('No PDF selected.');
+    byId('sourceStatus').innerHTML='Reading PDF...';
+    lastPdfText=await extractPdfText(f); byId('showPdfTextBtn').disabled=false;
+    byId('pasteText').value=lastPdfText;
+    const rows=parseBomPaste(lastPdfText); applyMetaFromIwfText(lastPdfText, rows);
+    if(!rows.length) throw new Error('PDF text was extracted, but no BoM forecast table rows were detected. The extracted text has been placed in the paste box so you can adjust/copy the table rows manually.');
+    setWeather(Object.keys(rows[0]),rows,'IWF PDF parsed.');
+  }catch(e){byId('sourceStatus').innerHTML=`<span class="err">${e.message||e}</span>`;}
+}
+
+function setWeather(headers,data,msg){weatherHeaders=headers; weatherRows=data; renderMapping(); byId('sourceStatus').innerHTML=`<span class="ok">Loaded ${data.length} weather rows.</span> ${msg||''}`; renderPreview([])}
+function loadTemplateRows(rows){templateRows=rows; byId('templateStatus').innerHTML=`<span class="ok">Template loaded.</span>`}
+function readFileInput(input){return new Promise((res,rej)=>{const f=input.files[0]; if(!f) return rej('No file selected'); const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsText(f);});}
+function bestMatch(keys){
+  let best=''; for(const h of weatherHeaders){const nh=norm(h); for(const k of keys){if(nh===norm(k)||nh.includes(norm(k))||norm(k).includes(nh)){return h}}}
+  return best;
+}
+function renderMapping(){
+  const fields=[['date','Local Date'],['time','Local Time'],['temp','Temp (C)'],['rh','RH (%)'],['windDir','Wind Dir'],['windSpeed','Wind Speed (km/h)'],['df','Drought Factor'],['gust','Wind Max in Hour(km/h)'],['prescribed','Prescribed Burn'],['precip','Daily Precip 50%'],['flame','Flame Height'],['ffm','Fuel Moisture'],['fbi','FBI']];
+  const grid=byId('mappingGrid'); grid.innerHTML='';
+  fields.forEach(([key,label])=>{const wrap=document.createElement('div'); const sel=document.createElement('select'); sel.id='map_'+key;
+    const opts=['',...weatherHeaders]; opts.forEach(o=>{const op=document.createElement('option'); op.value=o; op.textContent=o?o:'-- blank / calculate where possible --'; sel.appendChild(op)});
+    sel.value=bestMatch(required[key]||[]); wrap.innerHTML=`<label>${label}</label>`; wrap.appendChild(sel); grid.appendChild(wrap);
+  });
+}
+function val(row,key){const h=byId('map_'+key)?.value; return h?clean(row[h]):''}
+function num(x){const n=parseFloat(String(x).replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:null}
+function round(n,d){if(n===null||!isFinite(n))return ''; const p=Math.pow(10,d); return String(Math.round(n*p)/p)}
+function fmtDate(d){return d.toLocaleDateString('en-AU',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function normaliseTime(t){t=clean(t); if(!t)return ''; const m=t.match(/^(\d{1,2})(?::?(\d{2}))?/); if(!m)return t; return String(m[1]).padStart(2,'0')+':'+String(m[2]||'00').padStart(2,'0')}
+function parseTimeHour(t){const m=normaliseTime(t).match(/^(\d{2}):(\d{2})/); return m?parseInt(m[1])+parseInt(m[2])/60:null}
+function buildOutput(){
+  if(!weatherRows.length) throw new Error('Load weather data first.');
+  let start = byId('startDate').value ? new Date(byId('startDate').value+'T00:00:00') : null;
+  let currentDate=start, prevHour=null;
+  const d= parseInt(byId('ffmRound').value,10);
+  const rows=[...metadataRows(), outputHeaders];
+  for(const r of weatherRows){
+    let localDate=val(r,'date'); const localTime=normaliseTime(val(r,'time'));
+    if(!localDate && currentDate && localTime){ const h=parseTimeHour(localTime); if(prevHour!==null && h!==null && h<prevHour){currentDate=new Date(currentDate.getTime()+86400000)} prevHour=h; localDate=fmtDate(currentDate); }
+    const temp=val(r,'temp'), rh=val(r,'rh'); let ffm=val(r,'ffm');
+    if(!ffm){ const T=num(temp), R=num(rh); if(T!==null && R!==null) ffm=round(10 - 0.25*(T - R), d); }
+    rows.push([localDate,localTime,temp,rh,val(r,'windDir'),val(r,'windSpeed'),val(r,'df'),val(r,'gust'),val(r,'prescribed'),val(r,'precip'),val(r,'flame'),ffm,val(r,'fbi')]);
+  }
+  return rows;
+}
+function metadataRows(){
+  const base=[['Input Lat',byId('inputLat').value],['Input Lon',byId('inputLon').value],['Input Elev',byId('inputElev').value],['Grid Lat',byId('gridLat').value],['Grid Lon',byId('gridLon').value],['Grid Elev',byId('gridElev').value]];
+  return base.map(r=>[r[0],r[1]||'',...Array(11).fill('')]);
+}
+function renderPreview(rows){
+  const table=byId('previewTable'), thead=table.querySelector('thead'), tbody=table.querySelector('tbody'); thead.innerHTML=''; tbody.innerHTML='';
+  if(!rows.length){byId('summary').innerHTML='<p class="small">No generated output yet.</p>'; return}
+  const headerIdx=rows.findIndex(r=>r[0]==='Local Date'); const headers=rows[headerIdx];
+  thead.innerHTML='<tr>'+headers.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+  rows.slice(headerIdx+1, headerIdx+26).forEach(r=>{tbody.innerHTML += '<tr>'+headers.map((_,i)=>`<td>${r[i]??''}</td>`).join('')+'</tr>'});
+  byId('summary').innerHTML=`<p><span class="pill">${rows.length-headerIdx-1} forecast rows</span><span class="pill">FFM calculated where missing</span></p>`;
+}
+function parseBomPaste(text){
+  const lines=text.split(/\n/).map(l=>l.trim()).filter(Boolean); const rows=[];
+  for(const line of lines){
+    const m=line.match(/^(\d{3,4})\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+([A-Z]{1,3})\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+([A-Z]{1,3})\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)/i);
+    if(m){rows.push({'Local Time':m[1].padStart(4,'0'),'Temp (C)':m[2],'Dewpt (C)':m[3],'RH (%)':m[4],'Wind Dir':m[5].toUpperCase(),'Wind Speed (km/h)':m[6],'Wind Gust (km/h)':m[7],'1000m Wind Dir':m[8].toUpperCase(),'1000m Wind Speed':m[9],'FBI':m[10],'Mix Height':m[11],'cHaines':m[12],'TAL':m[13]});}
+  }
+  return rows;
+}
+function loadSample(){
+  const data=`Local Time,Temp (C),Dewpt (C),RH (%),Wind Dir,Wind Speed (km/h),Wind Gust (km/h),1000m Wind Dir,1000m Wind Speed,FBI,Mix Height,cHaines,TAL,Drought Factor\n0900,22,11,50,NW,30,40,NW,50,4,1200,8,0,7\n1000,23,12,50,NW,30,40,NW,55,4,1500,8,0,7\n1100,26,12,42,NW,35,45,NW,55,6,1700,8,0,7\n1200,27,12,39,NW,35,50,NW,55,6,1900,8,0,7\n1300,27,12,39,NW,40,55,NW,60,6,2400,8,0,7\n1400,28,12,37,NW,40,60,NW,65,6,2700,8,0,7\n1500,29,12,35,NW,40,55,NW,65,6,2900,8,0,7\n1600,29,11,33,NW,40,50,NW,70,6,3100,9,1,7\n1700,28,11,35,NW,35,45,NW,70,6,2700,9,1,7\n1800,27,10,34,NW,35,45,NW,70,6,2900,9,1,7\n1900,26,10,37,NW,30,40,WNW,75,6,2900,8,1,7\n2000,24,10,41,NW,30,45,WNW,75,5,2600,8,1,7\n2100,23,10,44,WNW,30,40,WNW,80,4,1800,8,1,7\n0000,18,11,64,WSW,30,40,W,75,2,1700,2,1,7\n0300,15,7,59,WSW,20,30,W,55,2,1600,3,0,7\n0600,12,4,58,SW,15,25,WSW,40,1,1100,5,0,7\n0900,14,5,55,SSE,15,20,SW,20,2,2000,2,0,7\n1200,18,7,49,ESE,20,25,WSW,10,3,2300,2,0,7\n1500,20,8,46,ESE,20,30,WSW,5,3,2500,2,0,7`;
+  const {headers,data:rows}=rowsToObjects(parseCSV(data)); byId('startDate').value='2025-10-22'; byId('inputLat').value='-31.843'; byId('inputLon').value='151.551'; byId('inputElev').value='1200'; setWeather(headers,rows,'Example loaded.');
+}
+byId('loadPdfBtn').onclick=loadPdf;
+byId('showPdfTextBtn').onclick=()=>{byId('pasteText').value=lastPdfText; byId('sourceStatus').innerHTML='<span class="ok">Extracted PDF text copied into the paste box.</span>';};
+byId('loadWeatherBtn').onclick=loadExcelOrCsv;
+byId('loadImageBtn').onclick=loadImageOcr;
+byId('pasteOcrBtn').onclick=()=>{ byId('pasteText').focus(); byId('ocrStatus').innerHTML='Paste OCR text or screenshot text into the paste box, then click Parse pasted IWF table.'; };
+byId('parsePasteBtn').onclick=()=>{const rows=parseBomPaste(byId('pasteText').value); if(!rows.length){byId('sourceStatus').innerHTML='<span class="err">No BoM table rows detected. Try copying only the forecast table rows.</span>'; return} setWeather(Object.keys(rows[0]),rows,'Pasted IWF table parsed.');};
+byId('sampleBtn').onclick=loadSample;
+byId('loadTemplateBtn').onclick=async()=>{try{loadTemplateRows(parseCSV(await readFileInput(byId('templateFile'))))}catch(e){byId('templateStatus').innerHTML=`<span class="err">${e}</span>`}};
+byId('defaultTemplateBtn').onclick=()=>{loadTemplateRows(metadataRows().concat([outputHeaders]));};
+byId('generateBtn').onclick=()=>{try{const rows=buildOutput(); outputCsv=toCSV(rows); renderPreview(rows); byId('downloadBtn').disabled=false; byId('copyBtn').disabled=false; byId('generateStatus').innerHTML='<span class="ok">Point Forecast CSV generated.</span>';}catch(e){byId('generateStatus').innerHTML=`<span class="err">${e.message}</span>`}};
+byId('downloadBtn').onclick=()=>{const blob=new Blob([outputCsv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='FFOS_PointForecast_Filled.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+byId('copyBtn').onclick=async()=>{await navigator.clipboard.writeText(outputCsv); byId('generateStatus').innerHTML='<span class="ok">CSV copied to clipboard.</span>'};
+renderMapping();
+</script>
+</body>
+</html>

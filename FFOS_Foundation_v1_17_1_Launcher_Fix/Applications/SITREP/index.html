@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<!-- FFOS Daily SITREP v2.7 | Migrated from Forestry Daily SITREP Builder v3.0.1 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FFOS Daily SITREP v2.7</title>
+<style>
+:root{--bg:#eef2f5;--panel:#fff;--ink:#17212b;--muted:#5f6b76;--line:#d7dee5;--brand:#245a45;--brandDark:#173c30;--accent:#c65d22;--soft:#f7f9fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--brand),var(--brandDark));color:#fff;padding:14px 22px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+header h1{font-size:22px;margin:0} .version{font-size:12px;opacity:.9}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;background:#fff;color:var(--brand)}
+button.primary{background:var(--accent);color:#fff}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 64px)}
+nav{background:#1f2d38;color:#dbe4ea;padding:14px}
+.tab{width:100%;text-align:left;padding:11px 12px;margin:5px 0;border:0;border-radius:11px;background:transparent;color:#dbe4ea}
+.tab.active{background:#324657;color:#fff}
+main{padding:18px;overflow:auto}
+.grid{display:grid;grid-template-columns:minmax(420px,560px) 1fr;gap:18px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(22,35,46,.06)}
+.field{margin:0 0 12px} label{display:block;font-size:12px;font-weight:800;color:#33414d;margin-bottom:5px}
+input,textarea,select{width:100%;padding:9px;border:1px solid #bcc8d0;border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:12px;color:var(--muted)}
+.previewWrap{position:sticky;top:12px}
+.a3{width:1123px;height:794px;background:#fff;transform-origin:top left;transform:scale(.62);margin-bottom:-300px;border:1px solid #bcc7cf;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:15px;position:relative;overflow:hidden}
+.docHead{display:grid;grid-template-columns:1fr 155px;gap:8px;height:70px;margin-bottom:8px}
+.titleBox{background:var(--brandDark);color:#fff;border-radius:7px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.titleBox h1{font-size:25px;margin:0} .titleBox .date{font-size:13px;text-align:right}
+.logoBox{border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;padding:5px}
+.logoBox img{max-width:140px;max-height:58px}
+.pageGrid{height:calc(100% - 106px);display:grid;grid-template-columns:1.12fr .94fr .94fr;gap:7px}
+.col{display:flex;flex-direction:column;gap:7px;min-height:0}
+.box{border:1px solid #9eacb6;border-radius:7px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-height:0}
+.box h2{margin:0;background:#e7f1eb;color:#173c30;font-size:13px;text-transform:uppercase;padding:5px 7px;border-bottom:1px solid #b8c6cf}
+.body{padding:7px;font-size:10.3px;line-height:1.18;white-space:pre-wrap;overflow:hidden;flex:1;min-height:0}
+.body.shrink{font-size:9px;line-height:1.08} .body.tiny{font-size:8px;line-height:1.02}
+.overview{flex:1.12} .summary{flex:.92} .fireList{flex:1.45} .risk{flex:.78}
+.box.balance-tight h2{font-size:11px;padding:4px 6px}
+.box.balance-tight .body{padding:5px;line-height:1.05}
+.box.balance-tight .fireCard{padding:3px;margin-bottom:3px}
+.box.balance-tight .resources,.box.balance-tight .fireResourcesLine,.box.balance-tight .fireNarrative{font-size:8px;line-height:1.05}
+.box.balance-tight .countCell{padding:3px}
+.box.balance-very-tight h2{font-size:10px;padding:3px 5px}
+.box.balance-very-tight .body{padding:4px;line-height:1}
+.box.balance-very-tight .fireCard{padding:2px;margin-bottom:2px}
+.box.balance-very-tight .resources,.box.balance-very-tight .fireResourcesLine,.box.balance-very-tight .fireNarrative{font-size:7px;line-height:1}
+.box.balance-very-tight .countCell{padding:2px;font-size:8px}
+.imgBox{flex:1;min-height:0} .imgBox .body{display:flex;align-items:center;justify-content:center;padding:4px;min-height:0;overflow:hidden}
+.imgBox img{max-width:100%;max-height:100%;object-fit:contain}
+.fireCard{border:1px solid #c5ced5;border-radius:6px;padding:5px;margin-bottom:5px;background:#fafcfd}
+.fireHeader{display:grid;grid-template-columns:14px minmax(0,1.6fr) minmax(70px,.65fr) minmax(110px,1fr);gap:7px;align-items:center}
+.priorityDot{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.priority-green{background:#3a9b58}.priority-amber{background:#d89a22}.priority-red{background:#c93f45}
+.fireNameLine{font-weight:800;color:#173c30;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fireSizeLine,.fireStatusLine{font-size:9.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#24323d}
+.priorityPicker{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.priorityOption{display:flex;align-items:center;gap:5px;font-size:12px}
+.priorityOption input{width:auto}
+.fireResourcesLine{font-size:8.9px;line-height:1.15;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2f3d47}
+.fireNarrative{font-size:8.9px;line-height:1.18;margin-top:4px;white-space:pre-wrap;color:#25323b}
+.fireSortBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;border:1px solid #d2dbe1;border-radius:10px;background:#f8fafb}
+.fireSortBar label{font-size:12px;font-weight:700;color:#52616c}
+.fireSortBar select{width:auto;min-width:165px}
+.fireTopActions{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:9px 10px;border:1px solid #cbd6dd;border-radius:10px;background:rgba(255,255,255,.96);box-shadow:0 3px 10px rgba(24,42,54,.08);backdrop-filter:blur(4px)}
+.fireTopActions button{background:#245a45;color:#fff}
+.fireTopActions .secondary{background:#e8eef1;color:#244052}
+
+.fireEditorCard[draggable="true"]{cursor:grab}
+.fireEditorCard.dragging{opacity:.45}
+.fireEditorCard.dragOver{outline:3px solid #7aa68e;outline-offset:2px}
+
+
+.fireTitle{font-weight:800;color:#173c30;font-size:10.5px}
+.status{display:inline-block;border-radius:999px;padding:2px 6px;font-size:8.5px;font-weight:800;margin-left:4px;background:#e7edf1}
+.resources{font-size:9px;margin-top:3px}
+.photoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;height:100%;min-height:0;overflow:hidden}
+.photoGrid img{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;border-radius:4px;display:block}
+.photoItem{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-radius:4px;background:#f7f9fb}
+.photoItem img{flex:1 1 auto;width:100%;height:auto;min-height:0;object-fit:cover;border-radius:4px 4px 0 0;display:block}
+.photoCaption{flex:0 0 auto;background:#eef3f0;color:#173c30;border-top:1px solid #c8d4cd;padding:4px 6px;font-size:8.2px;line-height:1.12;white-space:normal;overflow:hidden}
+.photoCaption:empty{display:none}
+.photoEditorGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photoEditorCard{border:1px solid #c8d2d9;border-radius:10px;background:#fafcfd;padding:10px;cursor:grab}
+.photoEditorCard.dragging{opacity:.45}
+.photoEditorCard.dragOver{outline:3px solid #7aa68e;outline-offset:2px}
+.photoThumb{height:120px;border:1px dashed #b8c5cd;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;margin-bottom:8px;color:#78848d;font-size:12px}
+.photoThumb img{width:100%;height:100%;object-fit:cover}
+.photoActions{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:6px}
+.photoActions button{padding:6px 8px;border-radius:8px;background:#e9eef1;color:#294252}
+.fontControl{display:flex;align-items:center;gap:6px;margin:2px 0 12px;padding:8px 10px;border:1px solid #d2dbe1;border-radius:10px;background:#f8fafb}
+.fontControl span{font-size:12px;color:#52616c}
+.fontControl button{padding:6px 9px;border-radius:8px;background:#e8eef1;color:#244052}
+.fontControl button.active{background:#245a45;color:#fff}
+.fontControl .sizeReadout{min-width:54px;text-align:center;font-weight:700;color:#173c30}
+.layoutChooser{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);padding:6px 8px;border-radius:10px}
+.layoutChooser label{font-size:12px;font-weight:700}
+.layoutChooser select{width:auto;min-width:128px;padding:6px 8px;border:0;border-radius:7px}
+.layoutChooser #layoutAdvice{font-size:11px;min-width:86px}
+.a3.a4page{width:794px;height:561px;transform:scale(.78);margin-bottom:-110px;padding:11px}
+.a3.a4page .docHead{height:54px;margin-bottom:6px;grid-template-columns:1fr 118px}
+.a3.a4page .titleBox{padding:7px 10px}
+.a3.a4page .titleBox h1{font-size:20px}
+.a3.a4page .logoBox img{max-width:108px;max-height:45px}
+.a3.a4page .pageGrid{height:calc(100% - 82px);grid-template-columns:1fr 1fr;gap:5px}
+.a3.a4page .pageGrid>.col{gap:5px}
+.a3.a4page .pageGrid>.col:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.a3.a4page .pageGrid>.col:nth-child(3)>.box{min-height:0}
+.a3.a4page .box h2{font-size:10px;padding:4px 5px}
+.a3.a4page .body{padding:5px;font-size:8.2px}
+.a3.a4page .footer{left:11px;right:11px;bottom:4px;height:15px}
+.a3.a4page .footer img{max-height:14px}
+.a3.a4page .photoCaption{font-size:7px;padding:3px 4px}
+
+
+
+.countGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:9.5px}
+.countCell{border:1px solid #ccd5db;border-radius:5px;padding:4px;background:#fafcfd}
+.footer{position:absolute;left:15px;right:15px;bottom:6px;border-top:1px solid #d7dee5;display:flex;justify-content:flex-end;align-items:center;height:20px}
+.footer img{max-height:18px;max-width:100px}
+.hidden{display:none}
+@media(max-width:1200px){.grid{grid-template-columns:1fr}.previewWrap{position:relative}}
+@media print{
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+ body{background:#fff} header,nav,.formCard,.previewTitle{display:none!important}
+ .app,main,.grid{display:block;padding:0;margin:0} .previewWrap{position:static}
+ .card{border:0;box-shadow:none;padding:0} .a3{transform:none!important;margin:0;border:0;box-shadow:none;width:410mm;height:287mm;padding:4mm;overflow:hidden}
+ body.layout-a4 .a3{width:289mm!important;height:202mm!important;padding:3mm!important}
+ .docHead{height:25mm;margin-bottom:2mm;grid-template-columns:1fr 40mm;gap:2mm}
+ .titleBox h1{font-size:24pt}.titleBox .date{font-size:11pt}
+ .logoBox img{max-width:36mm;max-height:21mm}
+ .pageGrid{height:246mm!important;min-height:246mm!important;max-height:246mm!important;gap:2mm}
+ .col{gap:2mm}
+ .box h2{font-size:10pt;padding:1.4mm 2mm}
+ .body{padding:2mm;font-size:8.5pt;line-height:1.12}
+ .imgBox .body{min-height:0!important;overflow:hidden!important}
+ .photoGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;height:100%!important;overflow:hidden!important}
+ .photoGrid img{width:100%!important;height:100%!important;object-fit:cover!important}
+ .photoItem{min-height:0!important;overflow:hidden!important}
+ .photoCaption{font-size:6.6pt!important;line-height:1.05!important;padding:1mm 1.5mm!important;background:#eef3f0!important;color:#173c30!important}
+ .footer{left:4mm;right:4mm;bottom:1.5mm;height:6mm}
+ .footer img{max-height:5mm;max-width:28mm}
+ body.layout-a4 .docHead{height:20mm!important;margin-bottom:1.5mm!important;grid-template-columns:1fr 32mm!important;gap:1.5mm!important}
+ body.layout-a4 .titleBox h1{font-size:18pt!important}
+ body.layout-a4 .titleBox .date{font-size:8.5pt!important}
+ body.layout-a4 .logoBox img{max-width:29mm!important;max-height:17mm!important}
+ body.layout-a4 .pageGrid{height:171mm!important;min-height:171mm!important;max-height:171mm!important;grid-template-columns:1fr 1fr!important;gap:1.5mm!important}
+ body.layout-a4 .pageGrid>.col{gap:1.5mm!important}
+ body.layout-a4 .pageGrid>.col:nth-child(3){grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:1.5mm!important}
+ body.layout-a4 .box h2{font-size:7.8pt!important;padding:1mm 1.4mm!important}
+ body.layout-a4 .body{padding:1.2mm!important;font-size:6.8pt!important}
+ body.layout-a4 .footer{left:3mm!important;right:3mm!important;bottom:1mm!important;height:4mm!important}
+ body.layout-a4 .footer img{max-height:3.5mm!important;max-width:20mm!important}
+
+ .titleBox{background:#173c30!important;color:#fff!important}
+ .box h2{background:#e7f1eb!important;color:#173c30!important}
+ .countCell{background:#fafcfd!important}
+ .fireCard{background:#fafcfd!important}
+ @page{size:A3 landscape;margin:0}
+}
+
+/* v3.0 flexible layout and single rendering engine */
+.previewState{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#e7f1eb;color:#173c30;border:1px solid #b9cdc2}
+.previewState::before{content:'●';font-size:9px;color:#2f7b60}
+body.is-published .previewState{background:#173c30;color:#fff;border-color:#173c30}
+.layoutPanel{position:relative;min-height:55px;flex:1 1 0;overflow:visible}
+.layoutPanel>.box{height:100%}
+.layoutHandle{display:none;position:absolute;left:20%;right:20%;bottom:-5px;height:10px;border-radius:999px;background:#2f7b60;cursor:ns-resize;z-index:30;box-shadow:0 0 0 2px #fff,0 1px 5px rgba(0,0,0,.35)}
+.layout-mode{outline:4px solid #2f7b60;outline-offset:5px}
+.layout-mode .layoutPanel{outline:2px dashed rgba(47,123,96,.55);outline-offset:2px;cursor:grab}
+.layout-mode .layoutPanel.dragging{opacity:.42}
+.layout-mode .layoutPanel.drop-before{box-shadow:0 -5px 0 #e47c2a}
+.layout-mode .layoutPanel.drop-after{box-shadow:0 5px 0 #e47c2a}
+.layout-mode .layoutHandle{display:block}
+.layout-mode .box h2::after{content:' · drag';font-size:9px;opacity:.65;text-transform:none}
+.panelDelete{display:none;position:absolute;right:4px;top:3px;z-index:35;border:0;border-radius:999px;background:#9f2f2f;color:#fff;width:20px;height:20px;padding:0;font-size:12px}
+.layout-mode .panelDelete{display:block}
+.columnDrop{min-height:22px;flex:0 0 22px;border:1px dashed transparent;border-radius:6px}
+.layout-mode .columnDrop{border-color:#9bb7a8;background:#f2f7f4}
+.layoutHint{display:none;position:absolute;right:10px;top:8px;z-index:50;background:#173c30;color:#fff;border-radius:9px;padding:6px 9px;font-size:10px;font-weight:800}
+.layout-mode .layoutHint{display:block}
+.customBoxEditor{border:1px solid #c8d2d9;border-radius:10px;padding:10px;margin-bottom:10px;background:#fafcfd}
+.hiddenBoxList{display:flex;gap:7px;flex-wrap:wrap}
+.hiddenBoxList button{background:#e8eef1;color:#244052}
+.published-view .layoutHandle,.published-view .panelDelete,.published-view .layoutHint{display:none!important}
+.published-view .layoutPanel{outline:0!important;cursor:default!important}
+.published-view .box h2::after{content:''!important}
+.published-view .columnDrop{display:none!important}
+.copLink{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin-top:6px;padding:5px 8px;border-radius:7px;background:#245a45;color:#fff!important;text-decoration:none;font-size:9px;font-weight:800;line-height:1.1}
+.copLink:hover{background:#173c30}
+.copLinkInline{float:right;color:#173c30!important;text-decoration:underline;font-size:8px;font-weight:700;text-transform:none}
+@media print{
+ .copLink{background:#245a45!important;color:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .copLinkInline{color:#173c30!important}
+}
+
+@media print{
+ .layoutHandle,.panelDelete,.layoutHint,.columnDrop{display:none!important}
+ .layoutPanel{min-height:0!important;height:auto!important}
+ .pageGrid>.col{min-height:0!important}
+ .layout-mode{outline:0!important}
+ .layout-mode .layoutPanel{outline:0!important}
+ .layout-mode .box h2::after{content:''!important}
+}
+
+
+/* FFOS Daily SITREP v2.7 full-page publishing layer */
+.ffosModuleTag{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.14);font-size:10px;font-weight:800}
+.ffosAbout{position:fixed;inset:0;background:rgba(10,20,26,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}
+.ffosAbout.open{display:flex}.ffosAboutCard{width:min(520px,96vw);background:#fff;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.3);overflow:hidden}
+.ffosAboutHead{background:#173c30;color:#fff;padding:15px 18px;font-weight:800}.ffosAboutBody{padding:18px;line-height:1.5}.ffosAboutActions{display:flex;justify-content:flex-end;padding:0 18px 18px}.ffosAboutActions button{background:#245a45;color:#fff}
+
+.ffosWeatherTimelines{margin-top:8px;border-top:1px solid #c8d2d9;padding-top:7px}
+.ffosWeatherTimelineTitle{font-size:9px;font-weight:800;color:#173c30;margin:0 0 3px}
+.ffosWeatherTimeline{display:flex;height:10px;border:1px solid #b8c4cb;border-radius:4px;overflow:hidden;background:#e9eef1}
+.ffosWeatherTimeline span{flex:1;min-width:2px}
+.ffosWeatherTimeline .normal{background:#94a3b8}.ffosWeatherTimeline .elevated{background:#eab308}
+.ffosWeatherTimeline .high{background:#f97316}.ffosWeatherTimeline .critical{background:#ef4444}
+.ffosWeatherTimeline .notSuitable{background:#cbd5e1}.ffosWeatherTimeline .suitable{background:#22c55e}
+.ffosWeatherTimelineLabels{display:flex;justify-content:space-between;font-size:7px;color:#5f6b76;margin-top:2px}
+@media print{
+ .ffosWeatherTimelines{break-inside:avoid}
+ .ffosWeatherTimeline{height:3mm}
+}
+
+
+.ffosSyncStatus{margin:8px 0;padding:8px 10px;border:1px solid #b9cdc2;border-radius:8px;background:#f2f7f4;color:#173c30;font-size:11px;line-height:1.35}
+.ffosImportedWeather{margin:6px 0 8px;padding:7px 8px;border-left:4px solid #2f7b60;background:#f3f7f5;font-size:10px;line-height:1.25;white-space:pre-wrap}
+.ffosLocalWeatherLabel{font-size:9px;font-weight:800;color:#52616c;text-transform:uppercase;margin-top:6px}
+
+
+/* v1.9.2 compact imported weather and timeline presentation */
+.ffosImportedWeather{
+  margin:3px 0 4px!important;
+  padding:4px 6px!important;
+  border-left-width:3px!important;
+  font-size:8.5px!important;
+  line-height:1.12!important;
+}
+.ffosLocalWeatherLabel{
+  margin-top:3px!important;
+  font-size:7.5px!important;
+}
+.ffosWeatherTimelines{
+  margin-top:4px!important;
+  padding-top:4px!important;
+}
+.ffosWeatherTimelineTitle{
+  display:flex!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  margin:0 0 2px!important;
+  font-size:7.5px!important;
+  line-height:1!important;
+}
+.ffosWeatherTimeline{
+  height:6px!important;
+  border-radius:3px!important;
+}
+.ffosWeatherTimelineLabels{
+  margin-top:1px!important;
+  font-size:6px!important;
+  line-height:1!important;
+}
+.ffosWeatherTimeline+.ffosWeatherTimelineLabels{
+  margin-bottom:3px!important;
+}
+@media print{
+  .ffosImportedWeather{
+    margin:1mm 0!important;
+    padding:1mm 1.2mm!important;
+    font-size:6.6pt!important;
+    line-height:1.05!important;
+  }
+  .ffosWeatherTimelines{
+    margin-top:1mm!important;
+    padding-top:1mm!important;
+  }
+  .ffosWeatherTimelineTitle{
+    font-size:5.8pt!important;
+    margin-bottom:.5mm!important;
+  }
+  .ffosWeatherTimeline{
+    height:1.5mm!important;
+  }
+  .ffosWeatherTimelineLabels{
+    font-size:4.8pt!important;
+    margin-top:.3mm!important;
+  }
+}
+
+
+/* FFOS Operational Timeline Widget v1.0 */
+.ffosWeatherTimelines{
+  margin:3px 0 0!important;
+  padding:3px 0 0!important;
+  border-top:1px solid #c8d2d9;
+}
+.ffosTimelineWidgetTitle{
+  margin:0 0 2px;
+  font-size:7.5px;
+  line-height:1;
+  font-weight:800;
+  color:#173c30;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+}
+.ffosTimelineRow{
+  display:grid;
+  grid-template-columns:62px minmax(0,1fr);
+  column-gap:4px;
+  align-items:start;
+  margin:0;
+}
+.ffosTimelineRow + .ffosTimelineRow{margin-top:1px}
+.ffosTimelineName{
+  padding-top:1px;
+  font-size:7px;
+  line-height:1;
+  font-weight:800;
+  color:#34454d;
+  white-space:nowrap;
+}
+.ffosTimelineTrackArea{
+  position:relative;
+  height:19px;
+  min-width:0;
+}
+.ffosWeatherTimeline{
+  position:absolute;
+  left:0;right:0;top:0;
+  display:flex;
+  height:5px!important;
+  border:1px solid #b8c4cb;
+  border-radius:2px!important;
+  overflow:hidden;
+  background:#e9eef1;
+}
+.ffosWeatherTimeline span{flex:1;min-width:1px}
+.ffosWeatherTimeline .normal{background:#94a3b8}
+.ffosWeatherTimeline .elevated{background:#eab308}
+.ffosWeatherTimeline .high{background:#f97316}
+.ffosWeatherTimeline .critical{background:#ef4444}
+.ffosWeatherTimeline .notSuitable{background:#cbd5e1}
+.ffosWeatherTimeline .suitable{background:#22c55e}
+.ffosTimelineLabels{
+  position:absolute;
+  left:0;right:0;top:7px;
+  height:11px;
+  font-size:5.7px;
+  line-height:1;
+  color:#52616c;
+  white-space:nowrap;
+}
+.ffosTimelineMark{
+  position:absolute;
+  transform:translateX(-50%);
+  max-width:54px;
+  text-align:center;
+}
+.ffosTimelineMark.start{
+  left:0!important;
+  transform:none;
+  text-align:left;
+}
+.ffosTimelineMark.end{
+  transform:translateX(-100%);
+  text-align:right;
+}
+.ffosTimelineMark::before{
+  content:"";
+  position:absolute;
+  top:-4px;
+  left:50%;
+  height:3px;
+  border-left:1px solid #77858e;
+}
+.ffosTimelineMark.start::before{left:0}
+.ffosTimelineMark.end::before{left:100%}
+.ffosTimelineMark.alt{top:5px}
+.ffosTimelineMark.alt::before{top:-9px;height:8px}
+@media print{
+  .ffosWeatherTimelines{margin-top:.6mm!important;padding-top:.6mm!important}
+  .ffosTimelineWidgetTitle{font-size:5.5pt;margin-bottom:.3mm}
+  .ffosTimelineRow{grid-template-columns:18mm minmax(0,1fr);column-gap:1mm}
+  .ffosTimelineName{font-size:5.2pt}
+  .ffosTimelineTrackArea{height:5.2mm}
+  .ffosWeatherTimeline{height:1.25mm!important}
+  .ffosTimelineLabels{top:1.8mm;font-size:4.3pt;height:3mm}
+  .ffosTimelineMark::before{top:-1.1mm;height:.8mm}
+  .ffosTimelineMark.alt{top:1.3mm}
+  .ffosTimelineMark.alt::before{top:-2.3mm;height:2mm}
+}
+
+
+/* FFOS Daily SITREP v2.7 — consolidated publishing geometry */
+body.ffos-publishing .a3{
+  transform:none!important;
+  margin:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  width:410mm!important;
+  height:287mm!important;
+  padding:4mm!important;
+}
+body.ffos-publishing.layout-a4 .a3{
+  width:289mm!important;
+  height:202mm!important;
+  padding:3mm!important;
+}
+body.ffos-publishing .docHead{
+  height:25mm!important;
+  margin-bottom:2mm!important;
+  grid-template-columns:1fr 40mm!important;
+  gap:2mm!important;
+}
+body.ffos-publishing .pageGrid{
+  height:246mm!important;
+  min-height:246mm!important;
+  max-height:246mm!important;
+  gap:2mm!important;
+}
+body.ffos-publishing .pageGrid>.col{
+  gap:2mm!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+body.ffos-publishing .layoutPanel{
+  min-height:0!important;
+}
+body.ffos-publishing .columnDrop,
+body.ffos-publishing .layoutHandle,
+body.ffos-publishing .panelDelete{
+  display:none!important;
+}
+body.ffos-publishing.layout-a4 .docHead{
+  height:20mm!important;
+  margin-bottom:1.5mm!important;
+  grid-template-columns:1fr 32mm!important;
+  gap:1.5mm!important;
+}
+body.ffos-publishing.layout-a4 .pageGrid{
+  height:171mm!important;
+  min-height:171mm!important;
+  max-height:171mm!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:1.5mm!important;
+}
+body.ffos-publishing.layout-a4 .pageGrid>.col{
+  gap:1.5mm!important;
+}
+body.ffos-publishing.layout-a4 .pageGrid>.col:nth-child(3){
+  grid-column:1/-1!important;
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:1.5mm!important;
+}
+body.ffos-publishing .footer{
+  left:4mm!important;
+  right:4mm!important;
+  bottom:1.5mm!important;
+  height:6mm!important;
+}
+body.ffos-publishing.layout-a4 .footer{
+  left:3mm!important;
+  right:3mm!important;
+  bottom:1mm!important;
+  height:4mm!important;
+}
+
+@media print{
+  html,body{
+    width:100%!important;
+    height:100%!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  body{
+    background:#fff!important;
+  }
+  header,nav,.formCard,.previewTitle{
+    display:none!important;
+  }
+  .app,main,.grid,.previewWrap,.card{
+    display:block!important;
+    position:static!important;
+    width:auto!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .a3{
+    transform:none!important;
+    transform-origin:top left!important;
+    margin:0!important;
+    border:0!important;
+    box-shadow:none!important;
+    width:410mm!important;
+    height:287mm!important;
+    padding:4mm!important;
+    overflow:hidden!important;
+  }
+  body.layout-a4 .a3{
+    width:289mm!important;
+    height:202mm!important;
+    padding:3mm!important;
+  }
+  .docHead{
+    height:25mm!important;
+    margin-bottom:2mm!important;
+    grid-template-columns:1fr 40mm!important;
+    gap:2mm!important;
+  }
+  .pageGrid{
+    height:246mm!important;
+    min-height:246mm!important;
+    max-height:246mm!important;
+    gap:2mm!important;
+    overflow:hidden!important;
+  }
+  .pageGrid>.col{
+    gap:2mm!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .layoutPanel{
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .layoutPanel>.box{
+    height:100%!important;
+    min-height:0!important;
+  }
+  .columnDrop,.layoutHandle,.panelDelete{
+    display:none!important;
+  }
+  .footer{
+    left:4mm!important;
+    right:4mm!important;
+    bottom:1.5mm!important;
+    height:6mm!important;
+  }
+  body.layout-a4 .docHead{
+    height:20mm!important;
+    margin-bottom:1.5mm!important;
+    grid-template-columns:1fr 32mm!important;
+    gap:1.5mm!important;
+  }
+  body.layout-a4 .pageGrid{
+    height:171mm!important;
+    min-height:171mm!important;
+    max-height:171mm!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:1.5mm!important;
+  }
+  body.layout-a4 .pageGrid>.col{
+    gap:1.5mm!important;
+  }
+  body.layout-a4 .pageGrid>.col:nth-child(3){
+    grid-column:1/-1!important;
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:1.5mm!important;
+  }
+  body.layout-a4 .footer{
+    left:3mm!important;
+    right:3mm!important;
+    bottom:1mm!important;
+    height:4mm!important;
+  }
+}
+
+
+/* Daily SITREP v2.5 shared publisher */
+@media print{
+  body.ffos-publishing #ffosPublicationHost .a3{
+    width:410mm!important;
+    height:287mm!important;
+    padding:4mm!important;
+    margin:0!important;
+    transform:none!important;
+    box-shadow:none!important;
+    border:0!important;
+    overflow:hidden!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .a3{
+    width:289mm!important;
+    height:202mm!important;
+    padding:3mm!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .docHead{
+    height:25mm!important;
+    margin-bottom:2mm!important;
+    grid-template-columns:1fr 40mm!important;
+    gap:2mm!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .pageGrid{
+    height:246mm!important;
+    min-height:246mm!important;
+    max-height:246mm!important;
+    gap:2mm!important;
+    overflow:hidden!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .pageGrid>.col{
+    gap:2mm!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .layoutPanel{
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .layoutPanel>.box{
+    height:100%!important;
+    min-height:0!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .columnDrop,
+  body.ffos-publishing #ffosPublicationHost .layoutHandle,
+  body.ffos-publishing #ffosPublicationHost .panelDelete{
+    display:none!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .footer{
+    left:4mm!important;
+    right:4mm!important;
+    bottom:1.5mm!important;
+    height:6mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .docHead{
+    height:20mm!important;
+    margin-bottom:1.5mm!important;
+    grid-template-columns:1fr 32mm!important;
+    gap:1.5mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid{
+    height:171mm!important;
+    min-height:171mm!important;
+    max-height:171mm!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:1.5mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid>.col{
+    gap:1.5mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid>.col:nth-child(3){
+    grid-column:1/-1!important;
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    gap:1.5mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .footer{
+    left:3mm!important;
+    right:3mm!important;
+    bottom:1mm!important;
+    height:4mm!important;
+  }
+}
+
+
+/* v2.5.1: destructive action and improved A4 landscape layout */
+button.danger,.smallBtn.danger{
+  background:#7f1d1d!important;
+  color:#fff!important;
+  border-color:#991b1b!important;
+}
+button.danger:hover,.smallBtn.danger:hover{
+  background:#991b1b!important;
+}
+
+/* Preserve the familiar three-column Daily SITREP composition on A4.
+   The previous A4 layout moved column 3 across the full page, producing an
+   unbalanced document. */
+body.layout-a4 .a3{
+  width:289mm!important;
+  height:202mm!important;
+  padding:3mm!important;
+}
+body.layout-a4 .docHead{
+  height:18mm!important;
+  margin-bottom:1.5mm!important;
+  grid-template-columns:1fr 30mm!important;
+  gap:1.5mm!important;
+}
+body.layout-a4 .titleBox{
+  padding:2.2mm!important;
+}
+body.layout-a4 .titleBox h1{
+  font-size:16pt!important;
+}
+body.layout-a4 .titleBox .date{
+  font-size:7.5pt!important;
+}
+body.layout-a4 .logoBox img{
+  max-width:27mm!important;
+  max-height:15mm!important;
+}
+body.layout-a4 .pageGrid{
+  height:174mm!important;
+  min-height:174mm!important;
+  max-height:174mm!important;
+  grid-template-columns:1fr 1fr 1fr!important;
+  gap:1.4mm!important;
+}
+body.layout-a4 .pageGrid>.col{
+  display:flex!important;
+  grid-column:auto!important;
+  grid-template-columns:none!important;
+  gap:1.4mm!important;
+  min-width:0!important;
+}
+body.layout-a4 .pageGrid>.col:nth-child(3){
+  grid-column:auto!important;
+  display:flex!important;
+  grid-template-columns:none!important;
+}
+body.layout-a4 .box h2{
+  font-size:6.7pt!important;
+  padding:.7mm 1mm!important;
+}
+body.layout-a4 .body{
+  padding:.8mm!important;
+  font-size:5.7pt!important;
+  line-height:1.06!important;
+}
+body.layout-a4 .fireCard{
+  padding:.7mm!important;
+  margin-bottom:.7mm!important;
+}
+body.layout-a4 .fireHeader,
+body.layout-a4 .fireResourcesLine,
+body.layout-a4 .fireNarrative,
+body.layout-a4 .countCell{
+  font-size:5.4pt!important;
+  line-height:1.05!important;
+}
+body.layout-a4 .footer{
+  left:3mm!important;
+  right:3mm!important;
+  bottom:.8mm!important;
+  height:3.5mm!important;
+}
+body.layout-a4 .footer img{
+  max-height:3mm!important;
+  max-width:18mm!important;
+}
+
+@media print{
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .a3{
+    width:289mm!important;
+    height:202mm!important;
+    padding:3mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .docHead{
+    height:18mm!important;
+    margin-bottom:1.5mm!important;
+    grid-template-columns:1fr 30mm!important;
+    gap:1.5mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid{
+    height:174mm!important;
+    min-height:174mm!important;
+    max-height:174mm!important;
+    grid-template-columns:1fr 1fr 1fr!important;
+    gap:1.4mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid>.col,
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid>.col:nth-child(3){
+    display:flex!important;
+    grid-column:auto!important;
+    grid-template-columns:none!important;
+    gap:1.4mm!important;
+    min-width:0!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .box h2{
+    font-size:6.7pt!important;
+    padding:.7mm 1mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .body{
+    padding:.8mm!important;
+    font-size:5.7pt!important;
+    line-height:1.06!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .footer{
+    left:3mm!important;
+    right:3mm!important;
+    bottom:.8mm!important;
+    height:3.5mm!important;
+  }
+}
+
+
+/* Daily SITREP v2.6 — one live publication canvas */
+.previewWrap{
+  overflow:auto!important;
+}
+.previewWrap .a3{
+  transition:width .18s ease,height .18s ease,transform .18s ease,margin .18s ease;
+  transform-origin:top left!important;
+}
+
+/* A3 live canvas */
+.a3:not(.a4page){
+  width:1160px!important;
+  height:820px!important;
+  padding:14px!important;
+  transform:scale(.72)!important;
+  margin-bottom:-225px!important;
+}
+
+/* A4 landscape live canvas — actual A-series aspect ratio and same 3-column composition */
+.a3.a4page{
+  width:1040px!important;
+  height:728px!important;
+  padding:11px!important;
+  transform:scale(.72)!important;
+  margin-bottom:-190px!important;
+}
+.a3.a4page .docHead{
+  height:65px!important;
+  margin-bottom:6px!important;
+  grid-template-columns:1fr 110px!important;
+  gap:6px!important;
+}
+.a3.a4page .titleBox{
+  padding:8px 11px!important;
+}
+.a3.a4page .titleBox h1{
+  font-size:22px!important;
+}
+.a3.a4page .titleBox .date{
+  font-size:9px!important;
+}
+.a3.a4page .logoBox img{
+  max-width:98px!important;
+  max-height:50px!important;
+}
+.a3.a4page .pageGrid{
+  height:calc(100% - 92px)!important;
+  min-height:0!important;
+  grid-template-columns:1fr 1fr 1fr!important;
+  gap:5px!important;
+}
+.a3.a4page .pageGrid>.col,
+.a3.a4page .pageGrid>.col:nth-child(3){
+  display:flex!important;
+  grid-column:auto!important;
+  grid-template-columns:none!important;
+  gap:5px!important;
+  min-width:0!important;
+}
+.a3.a4page .box h2{
+  font-size:9px!important;
+  padding:3px 5px!important;
+}
+.a3.a4page .body{
+  padding:4px!important;
+  font-size:7.2px!important;
+  line-height:1.08!important;
+}
+.a3.a4page .fireCard{
+  padding:4px!important;
+  margin-bottom:4px!important;
+}
+.a3.a4page .fireHeader,
+.a3.a4page .fireResourcesLine,
+.a3.a4page .fireNarrative,
+.a3.a4page .countCell{
+  font-size:7px!important;
+  line-height:1.06!important;
+}
+.a3.a4page .footer{
+  left:11px!important;
+  right:11px!important;
+  bottom:4px!important;
+  height:14px!important;
+}
+.a3.a4page .footer img{
+  max-height:13px!important;
+  max-width:78px!important;
+}
+.a3.a4page .photoCaption{
+  font-size:6px!important;
+  padding:2px 3px!important;
+}
+
+/* The publisher prints the same current canvas geometry */
+@media print{
+  body.ffos-publishing.layout-a3 #ffosPublicationHost .a3{
+    width:410mm!important;
+    height:287mm!important;
+    padding:4mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .a3{
+    width:289mm!important;
+    height:202mm!important;
+    padding:3mm!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid{
+    grid-template-columns:1fr 1fr 1fr!important;
+  }
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid>.col,
+  body.ffos-publishing.layout-a4 #ffosPublicationHost .pageGrid>.col:nth-child(3){
+    display:flex!important;
+    grid-column:auto!important;
+    grid-template-columns:none!important;
+  }
+}
+
+
+.a4PortraitPublication{display:none}
+.a4PortraitPage{position:relative;width:210mm;height:297mm;padding:9mm 9mm 11mm;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;overflow:hidden;box-sizing:border-box}
+.a4PortraitPage+.a4PortraitPage{page-break-before:always}
+.a4PortraitHeader{display:grid;grid-template-columns:1fr 34mm;gap:4mm;align-items:stretch;height:27mm;margin-bottom:4mm}
+.a4PortraitTitle{background:linear-gradient(135deg,#173f32,#2f7b60);color:#fff;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;justify-content:center}
+.a4PortraitTitle h1{margin:0;font-size:19pt;line-height:1.05}
+.a4PortraitTitle .meta{margin-top:2mm;font-size:8.5pt;opacity:.95}
+.a4PortraitLogo{border:1px solid #bcc8c1;border-radius:3mm;display:flex;align-items:center;justify-content:center;padding:2mm}
+.a4PortraitLogo img{max-width:30mm;max-height:22mm}
+.a4PortraitSection{border:1px solid #99aaa1;border-radius:2.5mm;overflow:hidden;margin-bottom:3mm;break-inside:avoid}
+.a4PortraitSection h2{margin:0;padding:2mm 3mm;background:#2f7b60;color:#fff;font-size:10pt;line-height:1}
+.a4PortraitSection .content{padding:3mm;font-size:8.2pt;line-height:1.2;white-space:pre-wrap}
+.a4PortraitSummaryStrip{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm}
+.a4PortraitKpi{border:1px solid #c5d0ca;background:#f3f7f5;border-radius:2mm;padding:2mm;text-align:center}
+.a4PortraitKpi .label{font-size:6.5pt;color:#4b5d54;font-weight:700;text-transform:uppercase}
+.a4PortraitKpi .value{margin-top:1mm;font-size:14pt;font-weight:800;color:#173f32}
+.a4PortraitCop{min-height:73mm}.a4PortraitCop img{width:100%;max-height:67mm;object-fit:contain;display:block}
+.a4PortraitFires{min-height:93mm;max-height:93mm;overflow:hidden}
+.a4PortraitRisk{min-height:52mm}
+.a4PortraitRatings{min-height:48mm}
+.a4PortraitImages{min-height:77mm}
+.a4PortraitImageGrid{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
+.a4PortraitImageGrid figure{margin:0;border:1px solid #c5d0ca;border-radius:2mm;overflow:hidden}
+.a4PortraitImageGrid img{width:100%;height:58mm;object-fit:cover;display:block}
+.a4PortraitImageGrid figcaption{padding:1.5mm;font-size:6.5pt}
+.a4PortraitFooter{position:absolute;left:9mm;right:9mm;bottom:4mm;height:5mm;border-top:1px solid #9caaa2;display:flex;align-items:center;justify-content:space-between;font-size:6.5pt;color:#56645c}
+.a4PortraitFooter img{max-height:4mm;max-width:20mm}
+@media print{
+ body.ffos-publishing.layout-a4p #ffosPublicationHost{width:210mm!important}
+ body.ffos-publishing.layout-a4p #ffosPublicationHost .a4PortraitPublication{display:block!important}
+ body.ffos-publishing.layout-a4p #ffosPublicationHost .a4PortraitPage{width:210mm!important;height:297mm!important;padding:9mm 9mm 11mm!important;margin:0!important;page-break-after:always}
+ body.ffos-publishing.layout-a4p #ffosPublicationHost .a4PortraitPage:last-child{page-break-after:auto}
+}
+
+</style>
+<style id="dynamicPageStyle">@page{size:A3 landscape;margin:0}</style>
+<link rel="stylesheet" href="../../Framework/css/ffos-print.css">
+</head>
+<body>
+<header>
+<div><h1>FFOS Daily SITREP</h1><div class="version">Version 2.7 — Full-page publishing fix</div><span class="ffosModuleTag">Forestry Fire Operations Suite</span></div>
+<div class="toolbar">
+<button onclick="openFFOSLauncher()" title="Return to the FFOS Launcher">⌂ Launcher</button>
+<button onclick="showFFOSAbout()" title="About this FFOS module">About</button>
+<div class="layoutChooser">
+<label for="pageMode">Layout</label>
+<select id="pageMode" onchange="setPageMode(this.value)">
+<option value="auto">Auto</option>
+<option value="a4">A4 Landscape</option><option value="a4p">A4 Portrait</option>
+<option value="a3">A3 Full SITREP</option>
+</select>
+<span id="layoutAdvice">Auto</span><span id="activePageSize" style="font-weight:800"></span>
+</div>
+<button id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+<button id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Y or Ctrl+Shift+Z)">↷ Redo</button>
+<button onclick="loadExample()">Load example</button>
+<button onclick="saveDraft()">Save Draft</button>
+<button onclick="loadDraft()">Load Draft</button>
+<button onclick="saveJson()">Save JSON</button>
+<button onclick="document.getElementById('jsonFile').click()">Load JSON</button>
+<input id="jsonFile" type="file" accept=".json" class="hidden" onchange="loadJson(event)">
+<button onclick="importWeatherPackage()">Import Weather</button>
+<input id="weatherPackageFile" type="file" accept=".json,application/json" class="hidden" onchange="loadWeatherPackageFile(event)">
+<button id="layoutModeBtn" onclick="toggleLayoutMode()">Layout Mode</button>
+<button onclick="resetPanelLayout()">Reset Layout</button>
+<button id="publishedViewBtn" onclick="togglePublishedView()">Published View</button>
+<span class="previewState" id="previewState">Live preview = PDF</span>
+<button onclick="exportWord()">Export Word</button>
+<button class="primary" onclick="printAdaptivePDF()">Print / Save PDF</button>
+<span id="saveStatus" style="font-size:12px;align-self:center;min-width:110px;text-align:right;opacity:.92">Ready</span>
+</div>
+</header>
+<div class="app">
+<nav id="tabs"></nav>
+<main>
+<div class="grid">
+<section class="card formCard" id="form"></section>
+<section class="card previewWrap">
+<h2 class="previewTitle" id="publicationPreviewTitle">Publication Preview (A3)</h2>
+<div class="a3" id="preview"></div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="ffosAbout" id="ffosAbout" role="dialog" aria-modal="true" aria-labelledby="ffosAboutTitle">
+  <div class="ffosAboutCard">
+    <div class="ffosAboutHead" id="ffosAboutTitle">Forestry Fire Operations Suite</div>
+    <div class="ffosAboutBody">
+      <p><strong>Module:</strong> Daily SITREP</p>
+      <p><strong>Module version:</strong> 2.6</p>
+      <p><strong>Foundation:</strong> FFOS Framework v1.0</p>
+      <p>This production rebuild preserves the established Daily SITREP language and workflow while adopting the FFOS shared architecture and rollout identity.</p>
+      <p><em>The software should do the administration so people can do the incident management.</em></p>
+    </div>
+    <div class="ffosAboutActions"><button onclick="showFFOSAbout(false)">Close</button></div>
+  </div>
+</div>
+<script>
+const FFOS_MODULE={suite:"Forestry Fire Operations Suite",module:"Daily SITREP",moduleVersion:"2.7",frameworkVersion:"1.0"};
+function openFFOSLauncher(){alert("This is the standalone Daily SITREP package. Open the FFOS Launcher package to access other modules.")}
+function showFFOSAbout(force){const el=document.getElementById("ffosAbout"); if(!el)return; const open=typeof force==="boolean"?force:!el.classList.contains("open"); el.classList.toggle("open",open)}
+
+const logo='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAeAB4AAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCADBAfIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiqmq6nbaJpd5qN5IIbO0he4mkPREVSzH8ADQJu2rPmj9oL9pQfDn9oDwDoEUrrplo/na1tfClbgGNAR6xrmTB67lr6ir8aviZ43ufiR4/wBe8TXRfzNSunmVJDkxx5xGmf8AZQKv4V+mf7JvxK/4Wb8EtDuppmm1LTl/sy9aQ5YyRAAMT3LIUYn1JrKMrtng4DG/WK9SD2eq/L/I9iooorU98KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAr5r/AG8PiZ/whnwg/sK1uGh1LxHL9lAQ4Itlw0xz6H5UI7hzX0pX5efto/E0fET42ajb2twZtL0Jf7NtwPu71P75h/203DPcItRN2R5OZ1/Y4dpby0/zPB6+qv8Agn58TB4a+JN94Tu5mWz1+HNup5UXMQLD6bk3jPchRXyrWp4X8RXvhDxJpmt6dIYr7T7mO6hcdmRgwz7cciuZOzufF4as6FWNRdD9p6KxfBniqy8ceE9I8Qac++y1K1juY89QGUHafcHII9Qa2q7D9JTUldBRRRQMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAOE+OPxFj+FXwr8Q+JDIqXNrblbQOM7rh/liGO/zEE+wNfkHPPJdTyTTO0ssjF3djksxOSTX2j/wUV+JhmvdA8CWk6mOFf7Tv0Xk7zlIVJ7YXzGx/tKfSviquao7ux8Rm9f2tf2a2j+fUKKKKzPDP0G/4J7fE0694D1TwbeXAe60Sbz7SNvvfZpSSQPULJu+nmKPSvrWvyb/AGXviX/wqz40aDqc9wtvpl1J9gv2c4UQSEAsx7BW2v8A8Br9YwcjI6V0wd0fdZVX9th1F7x0/wAhaKKK0PZCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACoL++t9Lsbi8u5kt7W3jaaWWQ4VEUZZiewABNT186ftz/ABL/AOEH+DM2kW7gah4jk+woN2GEA+aZgO4xtT/tpSbsrmFeqqFKVR9D8/Pix48uPib8R/EHia44OoXTSRp/ciHyxr+CBR+FclRRXGfmspOcnKW7CiiigkK/WL9lv4l/8LS+C2g6lNKsupWif2ffYOT5sQAyfdl2P/wKvydr6z/4J6/Es6F4/wBT8G3LqLTXIftFvuPIuIgTgf70Zcn/AK5rWkHZns5VX9jiFF7S0/yP0IooorpPugooooAKKKKACiiigAoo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';
+let active='overview';
+let state={
+ reportDate:new Date().toISOString().slice(0,10), preparedBy:'',
+ overview:'', going:0, beingControlled:0, contained:0, patrol:0,
+ advice:0, watchAct:0, emergency:0,
+ firesWithFC:0, firefightersCommitted:0, firefightersAvailable:0,
+ appliancesCommitted:0, heavyPlantCommitted:0, aircraftCommitted:0,
+ forecastRisk:'',
+ images:{cop:'',fdr:'',photos:[]},
+ fontPrefs:{overview:0,summary:0,fires:0,risk:0,cop:0,fdr:0,photos:0},
+ pageMode:'auto',
+ fireSort:'manual',
+ panelLayout:{
+   columns:[
+     ['overview','summary','fires'],
+     ['cop','fdr'],
+     ['risk','photos']
+   ],
+   sizes:{},
+   hidden:[]
+ },
+ customBoxes:[],
+ fires:[{name:'',size:'',priority:'green',status:'Going',firefighters:'',imt:'',plant:'',appliances:'',aircraft:'',narrative:''}]
+};
+const HISTORY_LIMIT=60;
+const AUTOSAVE_KEY='ffosDailySitrepV20_autosave';
+const LEGACY_AUTOSAVE_KEY='fcSitrepV11_autosave';
+const DRAFT_KEY='ffosDailySitrepV20';
+const LEGACY_DRAFT_KEY='fcSitrepV11';
+let undoStack=[];
+let redoStack=[];
+let lastSnapshot='';
+let historyLocked=false;
+let autosaveTimer=null;
+let statusTimer=null;
+let typingTimer=null;
+let typingBase=null;
+
+function snapshot(){ return JSON.stringify(state); }
+function cloneState(x){ return JSON.parse(JSON.stringify(x)); }
+
+function updateHistoryButtons(){
+ const u=document.getElementById('undoBtn'), r=document.getElementById('redoBtn');
+ if(u) u.disabled=!undoStack.length;
+ if(r) r.disabled=!redoStack.length;
+}
+
+function showSaveStatus(text){
+ const el=document.getElementById('saveStatus');
+ if(!el) return;
+ el.textContent=text;
+ clearTimeout(statusTimer);
+ if(text!=='Unsaved changes') statusTimer=setTimeout(()=>{ if(el) el.textContent='Autosave on'; },2500);
+}
+
+function rememberBeforeChange(){
+ if(historyLocked) return;
+ const current=snapshot();
+ if(!lastSnapshot) lastSnapshot=current;
+ if(current!==lastSnapshot){
+   undoStack.push(lastSnapshot);
+   if(undoStack.length>HISTORY_LIMIT) undoStack.shift();
+   redoStack=[];
+   lastSnapshot=current;
+ }
+}
+
+function commitChange(){
+ if(historyLocked) return;
+ const current=snapshot();
+ if(current!==lastSnapshot){
+   undoStack.push(lastSnapshot || current);
+   if(undoStack.length>HISTORY_LIMIT) undoStack.shift();
+   redoStack=[];
+   lastSnapshot=current;
+ }
+ updateHistoryButtons();
+ scheduleAutosave();
+}
+
+function mutate(fn){
+ if(historyLocked){ fn(); render(); return; }
+ const before=snapshot();
+ fn();
+ const after=snapshot();
+ if(after!==before){
+   undoStack.push(before);
+   if(undoStack.length>HISTORY_LIMIT) undoStack.shift();
+   redoStack=[];
+   lastSnapshot=after;
+   updateHistoryButtons();
+   scheduleAutosave();
+ }
+ render();
+}
+
+function undo(){
+ commitTypingChange();
+ if(!undoStack.length) return;
+ const current=snapshot();
+ const previous=undoStack.pop();
+ redoStack.push(current);
+ historyLocked=true;
+ state=JSON.parse(previous);
+ historyLocked=false;
+ lastSnapshot=snapshot();
+ render();
+ updateHistoryButtons();
+ saveAutosave('Undo applied');
+}
+
+function redo(){
+ commitTypingChange();
+ if(!redoStack.length) return;
+ const current=snapshot();
+ const next=redoStack.pop();
+ undoStack.push(current);
+ historyLocked=true;
+ state=JSON.parse(next);
+ historyLocked=false;
+ lastSnapshot=snapshot();
+ render();
+ updateHistoryButtons();
+ saveAutosave('Redo applied');
+}
+
+function scheduleAutosave(){
+ showSaveStatus('Unsaved changes');
+ clearTimeout(autosaveTimer);
+ autosaveTimer=setTimeout(()=>saveAutosave(),900);
+}
+
+function saveAutosave(message='Autosaved'){
+ try{
+   localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
+     savedAt:new Date().toISOString(),
+     state:state
+   }));
+   showSaveStatus(message);
+ }catch(err){
+   showSaveStatus('Autosave unavailable');
+ }
+}
+
+function restoreAutosave(){
+ try{
+   const raw=localStorage.getItem(AUTOSAVE_KEY)||localStorage.getItem(LEGACY_AUTOSAVE_KEY);
+   if(!raw) return false;
+   const saved=JSON.parse(raw);
+   if(!saved || !saved.state) return false;
+   state=saved.state;
+   lastSnapshot=snapshot();
+   showSaveStatus('Recovered autosave');
+   return true;
+ }catch(err){ return false; }
+}
+
+const tabs=[
+ ['overview','Overview'],['resources','Forestry Summary'],['images','COP & Fire Danger'],['fires','Incident Details'],['photos','Fire Photos'],['risk','Forecast & Risk'],['layout','Layout & Boxes']
+];
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function beginTypingChange(){
+ if(historyLocked) return;
+ if(typingBase===null) typingBase=snapshot();
+ clearTimeout(typingTimer);
+ typingTimer=setTimeout(commitTypingChange,700);
+}
+function commitTypingChange(){
+ if(typingBase===null) return;
+ const after=snapshot();
+ if(after!==typingBase){
+   undoStack.push(typingBase);
+   if(undoStack.length>HISTORY_LIMIT) undoStack.shift();
+   redoStack=[];
+   lastSnapshot=after;
+   updateHistoryButtons();
+ }
+ typingBase=null;
+ scheduleAutosave();
+}
+function setVal(k,v){
+ beginTypingChange();
+ state[k]=v;
+ renderPreview();
+ scheduleBalance();
+ scheduleAutosave();
+}
+function setNum(k,v){
+ beginTypingChange();
+ state[k]=Number(v)||0;
+ renderPreview();
+ scheduleBalance();
+ scheduleAutosave();
+}
+function fitClass(text,a=420,b=700){let n=String(text||'').length;return n>b?' tiny':n>a?' shrink':''}
+function renderTabs(){
+ document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="tab ${active===t[0]?'active':''}" onclick="active='${t[0]}';render()">${t[1]}</button>`).join('');
+}
+function fld(label,key,type='text'){return `<div class="field"><label>${label}</label>${type==='textarea'?`<textarea oninput="setVal('${key}',this.value)">${esc(state[key])}</textarea>`:`<input type="${type}" value="${esc(state[key])}" oninput="${type==='number'?`setNum('${key}',this.value)`:`setVal('${key}',this.value)`}">`}</div>`}
+function imageField(label,key,multiple=false){
+ return `<div class="field"><label>${label}</label><input type="file" accept="image/*" ${multiple?'multiple':''} onchange="loadImage(event,'${key}',${multiple})"><div class="small">You can also paste a screenshot from the clipboard while this tab is open.</div></div>`;
+}
+
+function ensureFontPrefs(){
+ if(!state.fontPrefs) state.fontPrefs={overview:0,summary:0,fires:0,risk:0,cop:0,fdr:0,photos:0};
+ ['overview','summary','fires','risk','cop','fdr','photos'].forEach(k=>{
+   if(typeof state.fontPrefs[k]!=='number') state.fontPrefs[k]=0;
+ });
+}
+function fontLabel(v){
+ if(v===0) return 'Auto';
+ return (v>0?'+':'')+v.toFixed(1)+' pt';
+}
+function fontControl(key,label='Text size'){
+ ensureFontPrefs();
+ const v=state.fontPrefs[key]||0;
+ return `<div class="fontControl">
+   <span>${label}</span>
+   <button onclick="adjustFont('${key}',-0.5)" title="Smaller">A−</button>
+   <button class="${v===0?'active':''}" onclick="resetFont('${key}')">Auto</button>
+   <button onclick="adjustFont('${key}',0.5)" title="Larger">A+</button>
+   <span class="sizeReadout">${fontLabel(v)}</span>
+ </div>`;
+}
+function adjustFont(key,delta){
+ mutate(()=>{
+   ensureFontPrefs();
+   state.fontPrefs[key]=Math.max(-3,Math.min(4,(state.fontPrefs[key]||0)+delta));
+ });
+}
+function resetFont(key){
+ mutate(()=>{ensureFontPrefs();state.fontPrefs[key]=0;});
+}
+
+
+
+function ensureFireDefaults(){
+ if(!Array.isArray(state.fires)) state.fires=[];
+ state.fires=state.fires.map(f=>({
+   name:f.name||'', size:f.size||'',
+   priority:['green','amber','red'].includes(f.priority)?f.priority:'green',
+   status:f.status||'Going',
+   firefighters:f.firefighters||'', imt:f.imt||'', plant:f.plant||'',
+   appliances:f.appliances||'', aircraft:f.aircraft||'', narrative:f.narrative||''
+ }));
+ if(!state.fires.length) state.fires.unshift({name:'',size:'',priority:'green',status:'Going',firefighters:'',imt:'',plant:'',appliances:'',aircraft:'',narrative:''});
+}
+function ensurePageMode(){
+ if(!['auto','a4','a3'].includes(state.pageMode)) state.pageMode='auto';
+}
+function reportComplexity(){
+ normalisePhotos();
+ const textLoad=(state.overview||'').length+(state.forecastRisk||'').length;
+ const activeFires=(state.fires||[]).filter(f=>f.name||f.size||f.firefighters||f.appliances||f.plant||f.aircraft||f.narrative).length;
+ const photos=(state.images.photos||[]).length;
+ const graphics=(state.images.cop?1:0)+(state.images.fdr?1:0);
+ return textLoad/220 + activeFires*1.35 + photos*1.15 + graphics*.8;
+}
+function recommendedLayout(){
+ return reportComplexity()<=8.2?'a4':'a3';
+}
+function effectiveLayout(){
+ ensurePageMode();
+ return state.pageMode==='auto'?recommendedLayout():state.pageMode;
+}
+function setPageMode(mode){
+ mutate(()=>{state.pageMode=mode;});
+ applyPageMode();
+ scheduleBalance();
+}
+function applyPageMode(){
+ ensurePageMode();
+ const mode=effectiveLayout();
+ const preview=document.getElementById('preview');
+ if(preview){
+   preview.classList.toggle('a4page',mode==='a4');
+   preview.classList.toggle('a4portraitpage',mode==='a4p');
+   preview.dataset.pageSize=mode.toUpperCase();
+ }
+ document.body.classList.toggle('layout-a4',mode==='a4');
+ document.body.classList.toggle('layout-a4p',mode==='a4p');
+ document.body.classList.toggle('layout-a3',mode==='a3');
+ const selector=document.getElementById('pageMode');
+ if(selector) selector.value=state.pageMode;
+ const advice=document.getElementById('layoutAdvice');
+ if(advice){
+   const rec=recommendedLayout()==='a4'?'A4 recommended':'A3 recommended';
+   advice.textContent=state.pageMode==='auto'?rec:(mode==='a4'?'A4 landscape selected':mode==='a4p'?'A4 portrait selected':'A3 selected');
+ }
+ const title=document.getElementById('publicationPreviewTitle');
+ if(title) title.textContent=mode==='a4p'?'Publication Preview (A4 Portrait)':`Publication Preview (${mode.toUpperCase()})`;
+ const s=document.getElementById('dynamicPageStyle');
+ if(s) s.textContent=mode==='a4'?'@page{size:A4 landscape;margin:0}':mode==='a4p'?'@page{size:A4 portrait;margin:0}':'@page{size:A3 landscape;margin:0}';
+ const active=document.getElementById('activePageSize');
+ if(active) active.textContent=mode==='a4'?'Publishing: A4 Landscape':mode==='a4p'?'Publishing: A4 Portrait':'Publishing: A3';
+
+ requestAnimationFrame(()=>{
+   balancePreview();
+ });
+}
+
+
+function ensureFireSort(){
+ if(!['manual','priority','size','alphabetical'].includes(state.fireSort)) state.fireSort='manual';
+}
+function setFireSort(mode){
+ mutate(()=>{state.fireSort=mode;});
+}
+function priorityRank(p){
+ return p==='red'?0:p==='amber'?1:2;
+}
+function numericFireSize(v){
+ const n=Number(String(v??'').replace(/,/g,''));
+ return Number.isFinite(n)?n:-1;
+}
+function sortedFireEntries(){
+ ensureFireSort();
+ const entries=(state.fires||[]).map((f,index)=>({f,index}));
+ if(state.fireSort==='priority'){
+   entries.sort((a,b)=>priorityRank(a.f.priority)-priorityRank(b.f.priority) || numericFireSize(b.f.size)-numericFireSize(a.f.size) || String(a.f.name).localeCompare(String(b.f.name)));
+ }else if(state.fireSort==='size'){
+   entries.sort((a,b)=>numericFireSize(b.f.size)-numericFireSize(a.f.size) || priorityRank(a.f.priority)-priorityRank(b.f.priority));
+ }else if(state.fireSort==='alphabetical'){
+   entries.sort((a,b)=>String(a.f.name||'').localeCompare(String(b.f.name||'')));
+ }
+ return entries;
+}
+function fireSortControl(){
+ ensureFireSort();
+ return `<div class="fireSortBar">
+   <label>Fire order</label>
+   <select onchange="setFireSort(this.value)">
+     <option value="manual" ${state.fireSort==='manual'?'selected':''}>Manual</option>
+     <option value="priority" ${state.fireSort==='priority'?'selected':''}>Priority — Red to Green</option>
+     <option value="size" ${state.fireSort==='size'?'selected':''}>Fire size — Largest first</option>
+     <option value="alphabetical" ${state.fireSort==='alphabetical'?'selected':''}>Alphabetical</option>
+   </select>
+   <span class="small">${state.fireSort==='manual'?'Drag cards to reorder':'Order updates automatically'}</span>
+ </div>`;
+}
+
+
+const standardPanelTitles={
+ overview:'State Wide Overview',summary:'Forestry Summary',fires:'Current Fires with Forestry Resources',
+ cop:'Current COP',fdr:'Fire Danger Ratings',risk:'State Wide Forecast and Risk',photos:'Fireground Images'
+};
+let layoutMode=false;
+let publishedView=false;
+let draggedPanel=null;
+let resizeInfo=null;
+
+function ensurePanelState(){
+ if(!state.panelLayout || !Array.isArray(state.panelLayout.columns)){
+   state.panelLayout={columns:[['overview','summary','fires'],['cop','fdr'],['risk','photos']],sizes:{},hidden:[]};
+ }
+ if(!state.panelLayout.sizes) state.panelLayout.sizes={};
+ if(!Array.isArray(state.panelLayout.hidden)) state.panelLayout.hidden=[];
+ while(state.panelLayout.columns.length<3) state.panelLayout.columns.push([]);
+ if(!Array.isArray(state.customBoxes)) state.customBoxes=[];
+ const valid=new Set([...Object.keys(standardPanelTitles),...state.customBoxes.map(x=>x.id)]);
+ state.panelLayout.columns=state.panelLayout.columns.slice(0,3).map(col=>col.filter((id,i,a)=>valid.has(id)&&a.indexOf(id)===i&&!state.panelLayout.hidden.includes(id)));
+ const placed=new Set(state.panelLayout.columns.flat());
+ Object.keys(standardPanelTitles).forEach(id=>{
+   if(!placed.has(id)&&!state.panelLayout.hidden.includes(id)) state.panelLayout.columns[0].push(id);
+ });
+ state.customBoxes.forEach(x=>{
+   if(!placed.has(x.id)&&!state.panelLayout.hidden.includes(x.id)) state.panelLayout.columns[Math.max(0,Math.min(2,x.column||0))].push(x.id);
+ });
+}
+function panelTitle(id){
+ if(standardPanelTitles[id]) return standardPanelTitles[id];
+ const c=state.customBoxes.find(x=>x.id===id);
+ return c?c.title:'Custom Box';
+}
+function customBoxEditors(){
+ ensurePanelState();
+ if(!state.customBoxes.length) return '<div class="small">No custom boxes added.</div>';
+ return state.customBoxes.map((c,i)=>`<div class="customBoxEditor">
+  <div class="field"><label>Title</label><input value="${esc(c.title)}" oninput="updateCustomBox(${i},'title',this.value)"></div>
+  <div class="field"><label>Content</label><textarea oninput="updateCustomBox(${i},'content',this.value)">${esc(c.content)}</textarea></div>
+  <button onclick="removeCustomBox('${c.id}')">Delete Custom Box</button>
+ </div>`).join('');
+}
+function hiddenBoxButtons(){
+ ensurePanelState();
+ if(!state.panelLayout.hidden.length) return '<span class="small">No boxes have been removed.</span>';
+ return state.panelLayout.hidden.map(id=>`<button onclick="restorePanel('${id}')">Restore ${esc(panelTitle(id))}</button>`).join('');
+}
+function addCustomBoxFromForm(){
+ const title=document.getElementById('newCustomTitle')?.value.trim();
+ const content=document.getElementById('newCustomContent')?.value||'';
+ const column=Number(document.getElementById('newCustomColumn')?.value||0);
+ if(!title) return alert('Enter a custom box title.');
+ mutate(()=>{
+   ensurePanelState();
+   const id='custom_'+Date.now();
+   state.customBoxes.push({id,title,content,column});
+   state.panelLayout.columns[column].push(id);
+ });
+}
+function updateCustomBox(i,key,v){
+ beginTypingChange();
+ if(state.customBoxes[i]) state.customBoxes[i][key]=v;
+ renderPreview();scheduleBalance();scheduleAutosave();
+}
+function removeCustomBox(id){
+ mutate(()=>{
+   state.customBoxes=state.customBoxes.filter(x=>x.id!==id);
+   state.panelLayout.columns=state.panelLayout.columns.map(c=>c.filter(x=>x!==id));
+   delete state.panelLayout.sizes[id];
+   state.panelLayout.hidden=state.panelLayout.hidden.filter(x=>x!==id);
+ });
+}
+function hidePanel(id){
+ mutate(()=>{
+   ensurePanelState();
+   state.panelLayout.columns=state.panelLayout.columns.map(c=>c.filter(x=>x!==id));
+   if(!state.panelLayout.hidden.includes(id)) state.panelLayout.hidden.push(id);
+ });
+}
+function restorePanel(id){
+ mutate(()=>{
+   ensurePanelState();
+   state.panelLayout.hidden=state.panelLayout.hidden.filter(x=>x!==id);
+   state.panelLayout.columns[0].push(id);
+ });
+}
+function resetPanelLayout(){
+ mutate(()=>{
+   state.panelLayout={columns:[['overview','summary','fires'],['cop','fdr'],['risk','photos',...state.customBoxes.map(x=>x.id)]],sizes:{},hidden:[]};
+ });
+}
+function toggleLayoutMode(){
+ layoutMode=!layoutMode;
+ publishedView=false;
+ applyViewModes();
+}
+function togglePublishedView(){
+ publishedView=!publishedView;
+ layoutMode=false;
+ applyViewModes();
+}
+function applyViewModes(){
+ const p=document.getElementById('preview');
+ if(p){
+   p.classList.toggle('layout-mode',layoutMode);
+   p.classList.toggle('published-view',publishedView);
+ }
+ document.body.classList.toggle('is-published',publishedView);
+ const lb=document.getElementById('layoutModeBtn');
+ if(lb) lb.textContent=layoutMode?'Exit Layout Mode':'Layout Mode';
+ const pb=document.getElementById('publishedViewBtn');
+ if(pb) pb.textContent=publishedView?'Edit View':'Published View';
+ const ps=document.getElementById('previewState');
+ if(ps) ps.textContent=publishedView?'Published view = PDF':'Live preview = PDF';
+}
+function panelDragStart(e,id){
+ if(!layoutMode){e.preventDefault();return;}
+ draggedPanel=id;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';
+}
+function panelDragOver(e,id){
+ if(!layoutMode||!draggedPanel||draggedPanel===id)return;
+ e.preventDefault();
+ const r=e.currentTarget.getBoundingClientRect();
+ e.currentTarget.classList.toggle('drop-before',e.clientY<r.top+r.height/2);
+ e.currentTarget.classList.toggle('drop-after',e.clientY>=r.top+r.height/2);
+}
+function panelDragLeave(e){e.currentTarget.classList.remove('drop-before','drop-after');}
+function panelDrop(e,targetId,targetCol){
+ if(!layoutMode||!draggedPanel)return;
+ e.preventDefault();
+ const before=e.currentTarget.classList.contains('drop-before');
+ mutate(()=>{
+   state.panelLayout.columns=state.panelLayout.columns.map(c=>c.filter(x=>x!==draggedPanel));
+   const col=state.panelLayout.columns[targetCol];
+   let idx=targetId?col.indexOf(targetId):col.length;
+   if(idx<0)idx=col.length;
+   if(!before&&targetId)idx++;
+   col.splice(idx,0,draggedPanel);
+ });
+ draggedPanel=null;
+}
+function panelDragEnd(){
+ document.querySelectorAll('.layoutPanel').forEach(x=>x.classList.remove('dragging','drop-before','drop-after'));
+ draggedPanel=null;
+}
+function columnDrop(e,col){
+ if(!layoutMode||!draggedPanel)return;
+ e.preventDefault();
+ mutate(()=>{
+   state.panelLayout.columns=state.panelLayout.columns.map(c=>c.filter(x=>x!==draggedPanel));
+   state.panelLayout.columns[col].push(draggedPanel);
+ });
+ draggedPanel=null;
+}
+function startPanelResize(e,id,col){
+ if(!layoutMode)return;
+ e.preventDefault();e.stopPropagation();
+ const panel=e.currentTarget.parentElement;
+ resizeInfo={id,col,startY:e.clientY,startH:panel.getBoundingClientRect().height};
+ document.addEventListener('mousemove',panelResizeMove);
+ document.addEventListener('mouseup',panelResizeEnd,{once:true});
+}
+function panelResizeMove(e){
+ if(!resizeInfo)return;
+ const preview=document.getElementById('preview');
+ const scale=preview?preview.getBoundingClientRect().height/preview.offsetHeight:1;
+ const h=Math.max(55,resizeInfo.startH+(e.clientY-resizeInfo.startY)/Math.max(scale,.1));
+ const col=document.querySelectorAll('#preview .pageGrid>.col')[resizeInfo.col];
+ const available=col?col.clientHeight:600;
+ state.panelLayout.sizes[resizeInfo.id]=Math.max(.08,Math.min(.8,h/available));
+ scheduleBalance();
+}
+function panelResizeEnd(){
+ document.removeEventListener('mousemove',panelResizeMove);
+ if(resizeInfo){lastSnapshot=snapshot();scheduleAutosave();}
+ resizeInfo=null;renderPreview();scheduleBalance();
+}
+function printExact(){
+  printAdaptivePDF();
+}
+
+function renderForm(){
+ let h='';
+ if(active==='overview')h=`<h2>State Wide Overview</h2>${fontControl('overview')}${fld('Report date','reportDate','date')}${fld('Prepared by','preparedBy')}${fld('State wide overview','overview','textarea')}<div class="row">${fld('Going','going','number')}${fld('Being Controlled','beingControlled','number')}${fld('Contained','contained','number')}${fld('Patrol Status','patrol','number')}</div><h3>Public information status</h3><div class="row">${fld('Advice','advice','number')}${fld('Watch & Act','watchAct','number')}${fld('Emergency Warning','emergency','number')}</div>`;
+ if(active==='resources')h=`<h2>Forestry Summary</h2>${fontControl('summary')}<div class="row">${fld('Fires with FC resources','firesWithFC','number')}${fld('Firefighters committed','firefightersCommitted','number')}${fld('Firefighters available','firefightersAvailable','number')}${fld('Appliances committed','appliancesCommitted','number')}${fld('Heavy plant committed','heavyPlantCommitted','number')}${fld('Aircraft committed','aircraftCommitted','number')}</div>`;
+ if(active==='images')h=`<h2>COP and Fire Danger Ratings</h2>
+<div class="field"><label>NSW RFS live incident map</label><a class="copLink" href="https://www.rfs.nsw.gov.au/fire-information/fires-near-me" target="_blank" rel="noopener">Open NSW RFS Fires Near Me</a><div class="small" style="margin-top:6px">The same live link is included in the Current COP box and remains clickable in supported PDF viewers.</div></div>
+${fontControl('cop','COP text size')}${fontControl('fdr','Fire Danger text size')}${imageField('Current COP image or screenshot','cop')}${imageField('Fire Danger Ratings image or screenshot','fdr')}`;
+ if(active==='fires')h=`<h2>Incident Details</h2>${fontControl('fires')}${fireSortControl()}
+<div class="fireTopActions">
+  <button onclick="addFire()">Add Fire</button>
+  <button class="secondary" onclick="duplicateLastFire()" ${state.fires.length?'':'disabled'}>Duplicate Last Fire</button>
+  <span class="small">${state.fires.length} fire${state.fires.length===1?'':'s'}</span>
+</div>
+<div id="fireForms">${sortedFireEntries().map(({f,index})=>fireForm(f,index)).join('')}</div>`;
+ if(active==='photos')h=`<h2>Fire Photos</h2>${fontControl('photos','Caption size')}
+<div class="small" style="margin-bottom:10px">Upload up to four photos. Add an optional caption, then drag the photo cards to change their order in the report.</div>
+${photoEditor()}
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="document.getElementById('photoUpload').click()">Add Photos</button>
+<input id="photoUpload" type="file" accept="image/*" multiple class="hidden" onchange="addPhotoFiles(event)">
+<button onclick="mutate(()=>{state.images.photos=[]})">Clear Photos</button>
+</div>`;
+ if(active==='risk'){
+ const sync=state.weatherSync||{};
+ const status=sync.lastSynchronised?`<div class="ffosSyncStatus"><strong>Weather synchronised</strong><br>Source: Weather Dashboard ${esc(sync.moduleVersion||'')}<br>Last synchronised: ${esc(sync.lastSynchronised)}</div>`:`<div class="ffosSyncStatus"><strong>Weather not yet synchronised.</strong><br>Local risk notes will be preserved.</div>`;
+ const imported=state.weatherImported?`<label>Imported operational brief</label><div class="ffosImportedWeather">${esc(state.weatherImported)}</div>`:'';
+ h=`<h2>State Wide Forecast and Risk</h2><div class="actions" style="margin-bottom:10px">
+  <button onclick="importWeatherPackage()">Synchronise Weather</button>
+  ${state.weatherTimelines?'<button onclick="state.weatherTimelines=null;render();saveDraft(true)">Remove Timeline Bars</button>':''}
+  ${(state.weatherImported||state.weatherTimelines||state.weatherSync)?'<button class="danger" onclick="deleteSyncedWeather()">Delete Synced Weather</button>':''}
+</div>${status}${imported}${fontControl('risk')}${fld('Local forecast and risk notes — never overwritten','forecastRisk','textarea')}`;
+}
+ if(active==='layout')h=`<h2>Layout & Boxes</h2>
+<div class="field"><label>Custom box title</label><input id="newCustomTitle" type="text"></div>
+<div class="field"><label>Custom box content</label><textarea id="newCustomContent" style="min-height:110px"></textarea></div>
+<div class="row">
+ <div class="field"><label>Starting column</label><select id="newCustomColumn"><option value="0">Left</option><option value="1">Centre</option><option value="2">Right</option></select></div>
+ <div class="field"><label>&nbsp;</label><button onclick="addCustomBoxFromForm()">Add Custom Box</button></div>
+</div>
+<h3>Custom boxes</h3>
+${customBoxEditors()}
+<h3>Removed boxes</h3>
+<div class="hiddenBoxList">${hiddenBoxButtons()}</div>
+<p class="small" style="margin-top:12px">Use Layout Mode above the preview to drag boxes between columns and resize them. Removing a standard box hides it; it can be restored here.</p>`;
+ document.getElementById('form').innerHTML=h;
+}
+
+function normalisePhotos(){
+ if(!state.images) state.images={cop:'',fdr:'',photos:[]};
+ if(!Array.isArray(state.images.photos)) state.images.photos=[];
+ state.images.photos=state.images.photos.map((p,i)=>{
+   if(typeof p==='string') return {id:'p'+Date.now()+'_'+i,src:p,caption:''};
+   return {id:p.id||('p'+Date.now()+'_'+i),src:p.src||'',caption:p.caption||''};
+ }).slice(0,4);
+}
+
+function photoEditor(){
+ normalisePhotos();
+ const cards=state.images.photos.map((p,i)=>`
+ <div class="photoEditorCard" draggable="true"
+      ondragstart="photoDragStart(event,${i})"
+      ondragover="photoDragOver(event,${i})"
+      ondragleave="photoDragLeave(event)"
+      ondrop="photoDrop(event,${i})"
+      ondragend="photoDragEnd(event)">
+   <div class="photoThumb">${p.src?`<img src="${p.src}">`:'No photo'}</div>
+   <div class="field"><label>Photo ${i+1} caption (optional)</label>
+   <textarea style="min-height:64px" oninput="updatePhotoCaption(${i},this.value)">${esc(p.caption)}</textarea></div>
+   <div class="photoActions">
+     <span class="small">Drag to reorder</span>
+     <button onclick="removePhoto(${i})">Remove</button>
+   </div>
+ </div>`).join('');
+ return `<div class="photoEditorGrid">${cards || '<div class="small">No photos added yet.</div>'}</div>`;
+}
+
+let draggedPhotoIndex=null;
+function photoDragStart(e,i){
+ draggedPhotoIndex=i;
+ e.currentTarget.classList.add('dragging');
+ e.dataTransfer.effectAllowed='move';
+}
+function photoDragOver(e,i){
+ e.preventDefault();
+ e.dataTransfer.dropEffect='move';
+ e.currentTarget.classList.add('dragOver');
+}
+function photoDragLeave(e){ e.currentTarget.classList.remove('dragOver'); }
+function photoDrop(e,i){
+ e.preventDefault();
+ e.currentTarget.classList.remove('dragOver');
+ if(draggedPhotoIndex===null || draggedPhotoIndex===i) return;
+ mutate(()=>{
+   const moved=state.images.photos.splice(draggedPhotoIndex,1)[0];
+   state.images.photos.splice(i,0,moved);
+ });
+ draggedPhotoIndex=null;
+}
+function photoDragEnd(e){
+ e.currentTarget.classList.remove('dragging');
+ document.querySelectorAll('.photoEditorCard').forEach(x=>x.classList.remove('dragOver'));
+ draggedPhotoIndex=null;
+}
+function updatePhotoCaption(i,v){
+ beginTypingChange();
+ normalisePhotos();
+ if(state.images.photos[i]) state.images.photos[i].caption=v;
+ renderPreview();
+ scheduleBalance();
+ scheduleAutosave();
+}
+function removePhoto(i){
+ mutate(()=>{normalisePhotos();state.images.photos.splice(i,1);});
+}
+function addPhotoFiles(e){
+ const files=[...e.target.files].slice(0,Math.max(0,4-state.images.photos.length));
+ if(!files.length) return;
+ const before=snapshot();
+ let remaining=files.length;
+ const added=[];
+ files.forEach((f,idx)=>{
+   const r=new FileReader();
+   r.onload=()=>{
+     added[idx]={id:'p'+Date.now()+'_'+idx,src:r.result,caption:''};
+     remaining--;
+     if(remaining===0){
+       undoStack.push(before);
+       if(undoStack.length>HISTORY_LIMIT) undoStack.shift();
+       redoStack=[];
+       normalisePhotos();
+       state.images.photos=[...state.images.photos,...added].slice(0,4);
+       lastSnapshot=snapshot();
+       render(); updateHistoryButtons(); scheduleBalance(); scheduleAutosave();
+     }
+   };
+   r.readAsDataURL(f);
+ });
+ e.target.value='';
+}
+
+
+function formatFireSize(v){
+ const raw=String(v??'').trim();
+ if(!raw) return '—';
+ const num=Number(raw.replace(/,/g,''));
+ if(Number.isFinite(num)) return num.toLocaleString('en-AU')+' ha';
+ return esc(raw)+(raw.toLowerCase().includes('ha')?'':' ha');
+}
+function priorityLabel(p){
+ return p==='red'?'Priority fire':p==='amber'?'Elevated attention':'Routine';
+}
+
+function fireForm(f,i){
+ const draggable=state.fireSort==='manual';
+ return `<div class="card fireEditorCard" style="margin-bottom:10px;padding:12px" ${draggable?'draggable="true"':''}
+   ondragstart="fireDragStart(event,${i})"
+   ondragover="fireDragOver(event,${i})"
+   ondragleave="fireDragLeave(event)"
+   ondrop="fireDrop(event,${i})"
+   ondragend="fireDragEnd(event)">
+ <div class="row">
+   <div class="field"><label>Fire name</label><input value="${esc(f.name)}" oninput="updFire(${i},'name',this.value)"></div>
+   <div class="field"><label>Fire size (ha)</label><input inputmode="decimal" value="${esc(f.size||'')}" oninput="updFire(${i},'size',this.value)"></div>
+ </div>
+ <div class="row">
+   <div class="field"><label>Priority</label><div class="priorityPicker">
+     ${['green','amber','red'].map(p=>`<label class="priorityOption"><input type="radio" name="priority_${i}" value="${p}" ${((f.priority||'green')===p)?'checked':''} onchange="updFire(${i},'priority',this.value)"><span class="priorityDot priority-${p}"></span>${p[0].toUpperCase()+p.slice(1)}</label>`).join('')}
+   </div></div>
+   <div class="field"><label>Status</label><select onchange="updFire(${i},'status',this.value)">${['Going','Being Controlled','Contained','Patrol','Closed'].map(x=>`<option ${f.status===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ </div>
+ <div class="row">${['firefighters','imt','appliances','plant','aircraft'].map(k=>`<div class="field"><label>${k==='imt'?'IMT':k==='appliances'?'Appliances':k==='plant'?'Plant':k==='aircraft'?'A/craft':'Firefighters'}</label><input value="${esc(f[k])}" oninput="updFire(${i},'${k}',this.value)"></div>`).join('')}</div>
+ <div class="field"><label>Fire details</label><textarea style="min-height:84px" oninput="updFire(${i},'narrative',this.value)">${esc(f.narrative||'')}</textarea></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+   <span class="small">${draggable?'Drag card to reorder':''}</span>
+   <button onclick="removeFire(${i})">Remove</button>
+ </div>
+ </div>`;
+}
+
+let draggedFireIndex=null;
+function fireDragStart(e,i){
+ if(state.fireSort!=='manual'){e.preventDefault();return;}
+ draggedFireIndex=i;
+ e.currentTarget.classList.add('dragging');
+ e.dataTransfer.effectAllowed='move';
+}
+function fireDragOver(e,i){
+ if(state.fireSort!=='manual') return;
+ e.preventDefault();
+ e.dataTransfer.dropEffect='move';
+ e.currentTarget.classList.add('dragOver');
+}
+function fireDragLeave(e){e.currentTarget.classList.remove('dragOver');}
+function fireDrop(e,i){
+ if(state.fireSort!=='manual') return;
+ e.preventDefault();
+ e.currentTarget.classList.remove('dragOver');
+ if(draggedFireIndex===null || draggedFireIndex===i) return;
+ mutate(()=>{
+   const moved=state.fires.splice(draggedFireIndex,1)[0];
+   const target=i>draggedFireIndex?i-1:i;
+   state.fires.splice(target,0,moved);
+ });
+ draggedFireIndex=null;
+}
+function fireDragEnd(e){
+ e.currentTarget.classList.remove('dragging');
+ document.querySelectorAll('.fireEditorCard').forEach(x=>x.classList.remove('dragOver'));
+ draggedFireIndex=null;
+}
+function updFire(i,k,v){
+ beginTypingChange();
+ state.fires[i][k]=v;
+ renderPreview();
+ scheduleBalance();
+ scheduleAutosave();
+}
+function addFire(){
+ mutate(()=>{
+   state.fires.unshift({name:'',size:'',priority:'green',status:'Going',firefighters:'',imt:'',plant:'',appliances:'',aircraft:'',narrative:''});
+ });
+ requestAnimationFrame(()=>{
+   const first=document.querySelector('.fireEditorCard');
+   if(first) first.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+}
+function duplicateLastFire(){
+ if(!state.fires.length) return;
+ mutate(()=>{
+   const source=state.fires[0];
+   state.fires.unshift({...source,name:source.name?source.name+' Copy':'',size:source.size||''});
+ });
+ requestAnimationFrame(()=>{
+   const first=document.querySelector('.fireEditorCard');
+   if(first) first.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+}
+function removeFire(i){mutate(()=>{
+ state.fires.splice(i,1);
+ if(!state.fires.length) state.fires.unshift({name:'',size:'',priority:'green',status:'Going',firefighters:'',imt:'',plant:'',appliances:'',aircraft:'',narrative:''});
+})}
+function loadImage(e,key,multiple){
+ const files=[...e.target.files]; if(!files.length)return;
+ const before=snapshot();
+ if(multiple){
+   const chosen=files.slice(0,4); const loaded=[]; let left=chosen.length;
+   chosen.forEach((f,idx)=>{let r=new FileReader();r.onload=()=>{
+     loaded[idx]={id:'p'+Date.now()+'_'+idx,src:r.result,caption:''};
+     if(!--left){
+       undoStack.push(before); if(undoStack.length>HISTORY_LIMIT)undoStack.shift();
+       redoStack=[]; state.images.photos=loaded; lastSnapshot=snapshot();
+       render(); updateHistoryButtons(); scheduleAutosave();
+     }
+   };r.readAsDataURL(f)})
+ } else {
+   let r=new FileReader();r.onload=()=>{
+     undoStack.push(before); if(undoStack.length>HISTORY_LIMIT)undoStack.shift();
+     redoStack=[]; state.images[key]=r.result; lastSnapshot=snapshot();
+     render(); updateHistoryButtons(); scheduleAutosave();
+   };r.readAsDataURL(files[0])
+ }
+}
+document.addEventListener('paste',e=>{
+ if(!['images','photos'].includes(active))return;
+ const item=[...e.clipboardData.items].find(x=>x.type.startsWith('image/')); if(!item)return;
+ const before=snapshot();
+ const r=new FileReader();r.onload=()=>{
+   undoStack.push(before); if(undoStack.length>HISTORY_LIMIT)undoStack.shift();
+   redoStack=[];
+   if(active==='photos'){normalisePhotos();if(state.images.photos.length<4)state.images.photos.push({id:'p'+Date.now(),src:r.result,caption:''});}
+   else if(!state.images.cop)state.images.cop=r.result;
+   else state.images.fdr=r.result;
+   lastSnapshot=snapshot(); render(); updateHistoryButtons(); scheduleBalance(); scheduleAutosave();
+ };
+ r.readAsDataURL(item.getAsFile());
+});
+function renderPreview(){
+ ensurePanelState();
+ const fires=state.fires.filter(f=>f.name||f.size||f.firefighters||f.appliances||f.plant||f.aircraft||f.narrative);
+ const fireHtml=fires.map(f=>`<div class="fireCard">
+ <div class="fireHeader">
+  <span class="priorityDot priority-${esc(f.priority||'green')}" title="${priorityLabel(f.priority||'green')}"></span>
+  <span class="fireNameLine">${esc(f.name||'Unnamed fire')}</span>
+  <span class="fireSizeLine">${formatFireSize(f.size)}</span>
+  <span class="fireStatusLine">${esc(f.status)}</span>
+ </div>
+ <div class="fireResourcesLine">FF ${esc(f.firefighters||'-')} | IMT ${esc(f.imt||'-')} | Appl ${esc(f.appliances||'-')} | Plant ${esc(f.plant||'-')} | A/craft ${esc(f.aircraft||'-')}</div>
+ ${f.narrative?`<div class="fireNarrative">${esc(f.narrative)}</div>`:''}
+ </div>`).join('');
+ normalisePhotos();
+ const photos=state.images.photos.slice(0,4).map(p=>`<div class="photoItem"><img src="${p.src}">${p.caption?`<div class="photoCaption">${esc(p.caption)}</div>`:''}</div>`).join('');
+
+ const panelBody=(id)=>{
+  if(id==='overview')return `<div class="box overview" data-font-key="overview"><h2>State Wide Overview</h2><div class="body${fitClass(state.overview)}">${esc(state.overview)}<br><br><b>Fire status:</b> ${state.going} Going, ${state.beingControlled} Being Controlled, ${state.contained} Contained, ${state.patrol} Patrol Status<br><b>Warnings:</b> ${state.advice} Advice, ${state.watchAct} Watch & Act, ${state.emergency} Emergency Warning</div></div>`;
+  if(id==='summary')return `<div class="box summary" data-font-key="summary"><h2>Forestry Summary</h2><div class="body"><div class="countGrid"><div class="countCell"><b>Fires with FC resources</b><br>${state.firesWithFC}</div><div class="countCell"><b>Firefighters committed</b><br>${state.firefightersCommitted}</div><div class="countCell"><b>Firefighters available</b><br>${state.firefightersAvailable}</div><div class="countCell"><b>Appliances committed</b><br>${state.appliancesCommitted}</div><div class="countCell"><b>Heavy plant committed</b><br>${state.heavyPlantCommitted}</div><div class="countCell"><b>Aircraft committed</b><br>${state.aircraftCommitted}</div></div></div></div>`;
+  if(id==='fires')return `<div class="box fireList" data-font-key="fires"><h2>Current Fires with Forestry Resources</h2><div class="body${fires.length>5?' shrink':''}">${fireHtml||'<span style="color:#7a858d">No incidents entered.</span>'}</div></div>`;
+  if(id==='cop')return `<div class="box imgBox" data-font-key="cop"><h2>Current COP <a class="copLinkInline" href="https://www.rfs.nsw.gov.au/fire-information/fires-near-me" target="_blank" rel="noopener">Live NSW RFS map</a></h2><div class="body">${state.images.cop?`<img src="${state.images.cop}">`:'<div style="text-align:center">Insert picture or screenshot<br><a class="copLink" href="https://www.rfs.nsw.gov.au/fire-information/fires-near-me" target="_blank" rel="noopener">Open Fires Near Me</a></div>'}</div></div>`;
+  if(id==='fdr')return `<div class="box imgBox" data-font-key="fdr"><h2>Fire Danger Ratings</h2><div class="body">${state.images.fdr?`<img src="${state.images.fdr}">`:'Insert picture or screenshot'}</div></div>`;
+  if(id==='risk')return `<div class="box risk" data-font-key="risk"><h2>State Wide Forecast and Risk</h2><div class="body${fitClass((state.weatherImported||'')+(state.forecastRisk||''),350,600)}">${state.weatherImported?`<div class="ffosImportedWeather">${esc(state.weatherImported)}</div>`:''}${state.forecastRisk?`<div class="ffosLocalWeatherLabel">Local risk notes</div>${esc(state.forecastRisk)}`:''}${weatherTimelineHtml({timelines:state.weatherTimelines})}</div></div>`;
+  if(id==='photos')return `<div class="box imgBox" data-font-key="photos"><h2>Fireground Images</h2><div class="body"><div class="photoGrid">${photos||'<span>Insert up to four photos or screenshots</span>'}</div></div></div>`;
+  const c=state.customBoxes.find(x=>x.id===id);
+  return `<div class="box customBox" data-font-key=""><h2>${esc(c?.title||'Custom Box')}</h2><div class="body">${esc(c?.content||'')}</div></div>`;
+ };
+ const panel=(id,col)=>`<div class="layoutPanel" data-panel="${id}" data-col="${col}" draggable="${layoutMode}" ondragstart="panelDragStart(event,'${id}')" ondragover="panelDragOver(event,'${id}')" ondragleave="panelDragLeave(event)" ondrop="panelDrop(event,'${id}',${col})" ondragend="panelDragEnd()">
+   ${panelBody(id)}
+   <button class="panelDelete" onclick="event.stopPropagation();hidePanel('${id}')" title="Remove box">×</button>
+   <div class="layoutHandle" onmousedown="startPanelResize(event,'${id}',${col})"></div>
+ </div>`;
+ const cols=state.panelLayout.columns.map((ids,col)=>`<div class="col">${ids.map(id=>panel(id,col)).join('')}<div class="columnDrop" ondragover="event.preventDefault()" ondrop="columnDrop(event,${col})"></div></div>`).join('');
+ document.getElementById('preview').innerHTML=`
+ <div class="layoutHint">Drag boxes or resize using the green handles</div>
+ <div class="docHead"><div class="titleBox"><div><h1>Daily Situation Report</h1><div>Forestry Corporation</div></div><div class="date"><b>${esc(state.reportDate)}</b><br>${esc(state.preparedBy)}</div></div><div class="logoBox"><img src="${logo}"></div></div>
+ <div class="pageGrid">${cols}</div>
+ <div class="footer"><img src="${logo}"></div>`;
+ applyPageMode();applyViewModes();
+}
+
+function naturalBoxNeed(box){
+ const h=box.querySelector('h2');
+ const body=box.querySelector('.body');
+ if(!h||!body) return 80;
+ const oldH=box.style.height;
+ const oldFlex=box.style.flex;
+ box.style.height='auto';
+ box.style.flex='0 0 auto';
+ const need=h.offsetHeight+body.scrollHeight+2;
+ box.style.height=oldH;
+ box.style.flex=oldFlex;
+ return need;
+}
+
+function fitBodyToBox(box){
+ const body=box.querySelector('.body');
+ if(!body) return;
+ ensureFontPrefs();
+ body.style.fontSize='';
+ body.style.lineHeight='';
+ box.classList.remove('balance-tight','balance-very-tight');
+
+ const key=box.dataset.fontKey||'';
+ const pref=(state.fontPrefs&&typeof state.fontPrefs[key]==='number')?state.fontPrefs[key]:0;
+ let base=parseFloat(getComputedStyle(body).fontSize)||10.3;
+ let size=Math.max(6,base+(pref*1.333));
+ body.style.fontSize=size+'px';
+ body.style.lineHeight='1.12';
+ let loops=0;
+ while(body.scrollHeight>body.clientHeight+1 && size>6.2 && loops<24){
+   size-=0.25;
+   body.style.fontSize=size+'px';
+   body.style.lineHeight=size<7.5?'1':'1.04';
+   loops++;
+ }
+ if(body.scrollHeight>body.clientHeight+1){
+   box.classList.add('balance-tight');
+ }
+ if(body.scrollHeight>body.clientHeight+1){
+   box.classList.add('balance-very-tight');
+   size=Math.max(5.8,size-0.5);
+   body.style.fontSize=size+'px';
+   body.style.lineHeight='1';
+ }
+}
+
+function balanceColumn(col){
+ const panels=[...col.querySelectorAll(':scope > .layoutPanel')];
+ if(!panels.length) return;
+ const boxes=panels.map(p=>p.querySelector(':scope > .box')).filter(Boolean);
+ const gap=parseFloat(getComputedStyle(col).rowGap||getComputedStyle(col).gap)||0;
+ const available=col.clientHeight-gap*Math.max(0,panels.length-1);
+ const manual=panels.map(p=>Number(state.panelLayout.sizes[p.dataset.panel]||0));
+ const hasManual=manual.some(x=>x>0);
+
+ panels.forEach((p,i)=>{
+   p.style.height='';p.style.flex='0 0 auto';
+   const b=boxes[i];if(!b)return;
+   b.classList.remove('balance-tight','balance-very-tight');
+   const body=b.querySelector('.body');if(body){body.style.fontSize='';body.style.lineHeight='';}
+ });
+
+ let heights=[];
+ if(hasManual){
+   const fixed=manual.reduce((a,b)=>a+b,0);
+   const autos=manual.filter(x=>!x).length;
+   const remaining=Math.max(.12,1-fixed);
+   heights=manual.map(x=>(x||remaining/Math.max(1,autos))*available);
+ }else{
+   const isA4=effectiveLayout()==='a4';
+   const mins=boxes.map(b=>b.querySelector('.photoGrid')?(isA4?105:185):b.classList.contains('imgBox')?(isA4?80:125):b.classList.contains('summary')?105:b.classList.contains('risk')?95:120);
+   const needs=boxes.map((b,i)=>Math.max(mins[i],naturalBoxNeed(b)));
+   const total=needs.reduce((a,b)=>a+b,0);
+   if(total<available){
+     const extra=available-total;
+     const weights=boxes.map(b=>b.classList.contains('imgBox')?1.35:b.classList.contains('fireList')?1.25:b.classList.contains('overview')?1.05:.8);
+     const wsum=weights.reduce((a,b)=>a+b,0);
+     heights=needs.map((h,i)=>h+extra*weights[i]/wsum);
+   }else{
+     const factor=available/Math.max(total,1);
+     heights=needs.map(h=>Math.max(55,h*factor));
+   }
+ }
+ const sum=heights.reduce((a,b)=>a+b,0)||1;
+ heights=heights.map(h=>Math.max(1,h*available/sum));
+ // Store the calculated proportions as flex weights rather than fixed pixel heights.
+ // This is the key publishing fix: the same proportions now expand to the full
+ // printable column after the browser applies A3 print dimensions.
+ panels.forEach((p,i)=>{
+   const weight=heights[i];
+   p.style.height='';
+   p.style.minHeight=layoutMode?'55px':'0';
+   p.style.flex=weight+' 1 0px';
+ });
+ // Force flex layout to settle before measuring text overflow.
+ void col.offsetHeight;
+ boxes.forEach(fitBodyToBox);
+ boxes.forEach(b=>{
+   if(b.dataset.fontKey==='photos'){
+     const pref=state.fontPrefs.photos||0;
+     b.querySelectorAll('.photoCaption').forEach(c=>c.style.fontSize=Math.max(5.8,8.2+(pref*1.333))+'px');
+   }
+ });
+}
+
+function balancePreview(){
+ applyPageMode();
+ const preview=document.getElementById('preview');
+ if(!preview) return;
+ const cols=[...preview.querySelectorAll('.pageGrid > .col')];
+ cols.forEach(balanceColumn);
+}
+
+function scheduleBalance(){
+ requestAnimationFrame(()=>requestAnimationFrame(balancePreview));
+}
+
+
+function a4PortraitSummaryData(){
+  const fires=(state.fires||[]).length;
+  const people=(state.fires||[]).reduce((s,f)=>s+(Number(f.people)||0),0);
+  const appliances=(state.fires||[]).reduce((s,f)=>s+(Number(f.appliances)||0),0);
+  const aircraft=(state.fires||[]).reduce((s,f)=>s+(Number(f.aircraft)||0),0);
+  const plant=(state.fires||[]).reduce((s,f)=>s+(Number(f.plant)||0),0);
+  return {fires,people,appliances,aircraft,plant};
+}
+function a4PortraitFireList(){
+  if(!(state.fires||[]).length)return '<div class="content">No current fires entered.</div>';
+  return `<div class="content">${state.fires.map((f,i)=>{
+    const name=esc(f.name||`Fire ${i+1}`),status=esc(f.status||'');
+    const resources=[Number(f.people)?`${Number(f.people)} people`:'',Number(f.appliances)?`${Number(f.appliances)} appliances`:'',Number(f.aircraft)?`${Number(f.aircraft)} aircraft`:'',Number(f.plant)?`${Number(f.plant)} plant`:''].filter(Boolean).join(' · ');
+    return `<div style="margin-bottom:2.2mm;padding-bottom:2mm;border-bottom:1px solid #d8e0dc"><strong>${name}</strong>${status?` — ${status}`:''}${resources?`<div style="font-size:7pt;color:#526159;margin-top:.6mm">${resources}</div>`:''}${f.narrative?`<div style="margin-top:.7mm">${esc(f.narrative)}</div>`:''}</div>`;
+  }).join('')}</div>`;
+}
+function a4PortraitCopContent(){
+  const image=state.copImage||state.copDataUrl||state.cop||'';
+  return image&&/^data:image|^blob:|^https?:/i.test(image)?`<div class="content a4PortraitCop"><img src="${image}" alt="Current COP"></div>`:`<div class="content a4PortraitCop">${esc(state.copNotes||state.copText||'No COP image uploaded.')}</div>`;
+}
+function a4PortraitImagesContent(){
+  const photos=Array.isArray(state.photos)?state.photos:[];
+  if(!photos.length)return '<div class="content">No fireground images included.</div>';
+  return `<div class="content"><div class="a4PortraitImageGrid">${photos.slice(0,4).map((p,i)=>{const src=p.dataUrl||p.src||'',caption=esc(p.caption||`Image ${i+1}`);return src?`<figure><img src="${src}" alt="${caption}"><figcaption>${caption}</figcaption></figure>`:'';}).join('')}</div></div>`;
+}
+function buildA4PortraitPublication(){
+  const s=a4PortraitSummaryData(),date=esc(state.date||''),prepared=esc(state.preparedBy||state.prepared||'');
+  const logo=document.querySelector('.logoBox img')?.src||'',footerLogo=document.querySelector('.footer img')?.src||logo;
+  const overview=state.overview||state.statewideOverview||'',forestry=state.forestrySummary||state.summary||'',risk=[state.weatherImported||'',state.forecastRisk||''].filter(Boolean).join('\n\n'),ratings=state.fireDangerRatings||state.fdr||'';
+  return `<div class="a4PortraitPublication">
+    <section class="a4PortraitPage">
+      <div class="a4PortraitHeader"><div class="a4PortraitTitle"><h1>Daily Situation Report</h1><div class="meta">${date}${prepared?` · Prepared by ${prepared}`:''}</div></div><div class="a4PortraitLogo">${logo?`<img src="${logo}" alt="Forestry logo">`:''}</div></div>
+      <section class="a4PortraitSection"><h2>State Wide Overview</h2><div class="content">${esc(overview)}</div></section>
+      <section class="a4PortraitSection"><h2>Forestry Summary</h2><div class="content"><div class="a4PortraitSummaryStrip"><div class="a4PortraitKpi"><div class="label">Fires</div><div class="value">${s.fires}</div></div><div class="a4PortraitKpi"><div class="label">Firefighters</div><div class="value">${s.people}</div></div><div class="a4PortraitKpi"><div class="label">Appliances</div><div class="value">${s.appliances}</div></div><div class="a4PortraitKpi"><div class="label">Aircraft</div><div class="value">${s.aircraft}</div></div><div class="a4PortraitKpi"><div class="label">Heavy Plant</div><div class="value">${s.plant}</div></div></div>${forestry?`<div style="margin-top:2mm">${esc(forestry)}</div>`:''}</div></section>
+      <section class="a4PortraitSection"><h2>Current COP</h2>${a4PortraitCopContent()}</section>
+      <section class="a4PortraitSection a4PortraitFires"><h2>Current Fires with Forestry Resources</h2>${a4PortraitFireList()}</section>
+      <div class="a4PortraitFooter"><span>FFOS Daily SITREP v2.7 · Page 1 of 2</span>${footerLogo?`<img src="${footerLogo}" alt="Forestry logo">`:''}</div>
+    </section>
+    <section class="a4PortraitPage">
+      <div class="a4PortraitHeader"><div class="a4PortraitTitle"><h1>Daily Situation Report</h1><div class="meta">${date}${prepared?` · Prepared by ${prepared}`:''}</div></div><div class="a4PortraitLogo">${logo?`<img src="${logo}" alt="Forestry logo">`:''}</div></div>
+      <section class="a4PortraitSection a4PortraitRatings"><h2>Fire Danger Ratings</h2><div class="content">${esc(ratings)}</div></section>
+      <section class="a4PortraitSection a4PortraitImages"><h2>Fireground Images</h2>${a4PortraitImagesContent()}</section>
+      <section class="a4PortraitSection a4PortraitRisk"><h2>State Wide Forecast and Risk</h2><div class="content">${esc(risk)}${weatherTimelineHtml({timelines:state.weatherTimelines})}</div></section>
+      <div class="a4PortraitFooter"><span>FFOS Daily SITREP v2.7 · Page 2 of 2</span>${footerLogo?`<img src="${footerLogo}" alt="Forestry logo">`:''}</div>
+    </section>
+  </div>`;
+}
+
+function printAdaptivePDF(){
+  commitTypingChange();
+  publishedView=true;
+  layoutMode=false;
+  applyViewModes();
+
+  const mode=effectiveLayout();
+  applyPageMode();
+
+  // The live canvas is the authoritative publication layout.
+  balancePreview();
+
+  let source=document.querySelector('.a3');
+  let portraitHost=null;
+  if(mode==='a4p'){
+    portraitHost=document.createElement('div');
+    portraitHost.innerHTML=buildA4PortraitPublication();
+    source=portraitHost.firstElementChild;
+  }
+  if(!source){
+    alert('The Daily SITREP publication canvas could not be found.');
+    return;
+  }
+
+  showSaveStatus(mode==='a4'?'Preparing A4 landscape PDF…':mode==='a4p'?'Preparing A4 portrait PDF…':'Preparing A3 PDF…');
+
+  FFOS.publisher.printContainer({
+    source,
+    title:'Daily Situation Report',
+    bodyClass:mode==='a4'?'layout-a4':mode==='a4p'?'layout-a4p':'layout-a3',
+    beforePrint:()=>{
+      source.classList.add('ffos-publisher-source');
+      document.body.classList.toggle('layout-a4',mode==='a4');
+      document.body.classList.toggle('layout-a4p',mode==='a4p');
+      document.body.classList.toggle('layout-a3',mode==='a3');
+      const pageStyle=document.getElementById('dynamicPageStyle');
+      if(pageStyle) pageStyle.textContent=mode==='a4'
+        ? '@page{size:A4 landscape;margin:0}'
+        : mode==='a4p'
+          ? '@page{size:A4 portrait;margin:0}'
+          : '@page{size:A3 landscape;margin:0}';
+      balancePreview();
+    },
+    afterPrint:()=>{
+      source.classList.remove('ffos-publisher-source');
+      showSaveStatus('Autosave on');
+      applyPageMode();
+      scheduleBalance();
+    }
+  });
+}
+
+
+function render(){ensureFontPrefs();ensureFireDefaults();ensureFireSort();ensurePageMode();ensurePanelState();renderTabs();renderForm();renderPreview();applyPageMode();scheduleBalance()}
+function saveDraft(){commitTypingChange();localStorage.setItem(DRAFT_KEY,JSON.stringify(state));saveAutosave('Draft saved');alert('Draft saved in this browser.')}
+function loadDraft(){let x=localStorage.getItem(DRAFT_KEY)||localStorage.getItem(LEGACY_DRAFT_KEY);if(!x)return alert('No draft found.');mutate(()=>{state=JSON.parse(x)})}
+
+function exportWord(){
+ commitTypingChange();
+ showSaveStatus('Building Word document…');
+ try{
+  const files=buildNativeDocxFiles();
+  const blob=new Blob([zipStore(files)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='FFOS_Daily_SITREP_'+(state.reportDate||'draft')+'.docx';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  showSaveStatus('Word document exported');
+ }catch(err){
+  console.error(err);showSaveStatus('Word export failed');alert('The Word document could not be created. '+err.message);
+ }
+}
+function xesc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
+function p(text,opt={}){
+ const size=opt.size||15,bold=opt.bold?' w:b="1"':'',color=opt.color?` w:color="${opt.color}"`:'',align=opt.align?`<w:jc w:val="${opt.align}"/>`:'';
+ const lines=String(text??'').split(/\n/);
+ const runs=lines.map((line,i)=>`${i?'<w:r><w:br/></w:r>':''}<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${bold?'<w:b/>':''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${color?`<w:color w:val="${opt.color}"/>`:''}</w:rPr><w:t xml:space="preserve">${xesc(line)}</w:t></w:r>`).join('');
+ return `<w:p><w:pPr>${align}<w:spacing w:before="0" w:after="${opt.after||0}" w:line="${opt.line||210}" w:lineRule="auto"/></w:pPr>${runs}</w:p>`;
+}
+function shadeCell(fill,content,width,opts={}){
+ const valign=opts.valign||'top',m=opts.margin??80;
+ return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/><w:shd w:fill="${fill}"/><w:vAlign w:val="${valign}"/><w:tcMar><w:top w:w="${m}" w:type="dxa"/><w:left w:w="${m}" w:type="dxa"/><w:bottom w:w="${m}" w:type="dxa"/><w:right w:w="${m}" w:type="dxa"/></w:tcMar></w:tcPr>${content}</w:tc>`;
+}
+function panel(title,content,width,height){
+ const head=360,body=Math.max(300,height-head);
+ return `<w:tbl><w:tblPr><w:tblW w:w="${width}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="9EACB6"/><w:left w:val="single" w:sz="6" w:color="9EACB6"/><w:bottom w:val="single" w:sz="6" w:color="9EACB6"/><w:right w:val="single" w:sz="6" w:color="9EACB6"/><w:insideH w:val="single" w:sz="4" w:color="B8C6CF"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${width}"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="${head}" w:hRule="exact"/><w:cantSplit/></w:trPr>${shadeCell('E7F1EB',p(title,{size:15,bold:true,color:'173C30'}),width,{valign:'center',margin:65})}</w:tr><w:tr><w:trPr><w:trHeight w:val="${body}" w:hRule="exact"/><w:cantSplit/></w:trPr>${shadeCell('FFFFFF',content,width,{margin:90})}</w:tr></w:tbl>${p('',{size:2,line:20})}`;
+}
+function dataUrlInfo(url,name){
+ if(!url)return null;const m=url.match(/^data:(image\/(png|jpeg|jpg));base64,(.+)$/);if(!m)return null;
+ const bin=atob(m[3]);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return {name,bytes,type:m[2]==='png'?'png':'jpeg'};
+}
+function imageXml(rid,cx,cy,docPrId){
+ return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${docPrId}" name="Picture ${docPrId}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${docPrId}" name="Picture ${docPrId}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+}
+function buildNativeDocxFiles(){
+ const media=[],rels=[];let imgNo=1,docPr=1;
+ function addImg(dataUrl,cx,cy,label){
+  const info=dataUrlInfo(dataUrl,`image${imgNo}`);if(!info)return p(label||'Insert picture or screenshot',{size:15,align:'center'});
+  const ext=info.type==='png'?'png':'jpg',path=`word/media/image${imgNo}.${ext}`,rid=`rId${imgNo+5}`;
+  media.push({name:path,data:info.bytes});rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${imgNo}.${ext}"/>`);
+  imgNo++;return imageXml(rid,cx,cy,docPr++);
+ }
+ const overview=`${p(state.overview,{size:14,line:190})}${p('',{size:3,line:30})}${p(`Fire status: ${state.going} Going, ${state.beingControlled} Being Controlled, ${state.contained} Contained, ${state.patrol} Patrol Status`,{size:13,bold:true,line:185})}${p(`Warnings: ${state.advice} Advice, ${state.watchAct} Watch & Act, ${state.emergency} Emergency Warning`,{size:13,bold:true,line:185})}`;
+ const summaryRows=[['Fires with FC resources',state.firesWithFC],['Firefighters committed',state.firefightersCommitted],['Firefighters available',state.firefightersAvailable],['Appliances committed',state.appliancesCommitted],['Heavy plant committed',state.heavyPlantCommitted],['Aircraft committed',state.aircraftCommitted]];
+ const summary=`<w:tbl><w:tblPr><w:tblW w:w="8200" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="CCD5DB"/><w:left w:val="single" w:sz="4" w:color="CCD5DB"/><w:bottom w:val="single" w:sz="4" w:color="CCD5DB"/><w:right w:val="single" w:sz="4" w:color="CCD5DB"/><w:insideH w:val="single" w:sz="4" w:color="CCD5DB"/><w:insideV w:val="single" w:sz="4" w:color="CCD5DB"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4100"/><w:gridCol w:w="4100"/></w:tblGrid>${[0,2,4].map(i=>`<w:tr><w:trPr><w:trHeight w:val="620" w:hRule="exact"/></w:trPr>${[summaryRows[i],summaryRows[i+1]].map(r=>shadeCell('FAFCFD',p(r[0],{size:12,bold:true})+p(r[1],{size:17,bold:true,color:'173C30'}),4100,{margin:65})).join('')}</w:tr>`).join('')}</w:tbl>`;
+ const incidents=state.fires.filter(f=>f.name||f.size||f.firefighters||f.appliances||f.plant||f.aircraft||f.narrative).slice(0,8);
+ const fireText=incidents.length?incidents.map(f=>p(`${f.name||'Unnamed fire'}  |  ${f.status}`,{size:13,bold:true,color:'173C30',after:0})+p(`Firefighters: ${f.firefighters||'-'}   IMT: ${f.imt||'-'}   Heavy Plant: ${f.plant||'-'}   Appliances: ${f.appliances||'-'}   Aircraft: ${f.aircraft||'-'}`,{size:11,line:175,after:35})).join(''):p('No incidents entered.',{size:14,color:'7A858D'});
+ const cop=addImg(state.images.cop,5700000,3800000,'Insert Current COP image or screenshot');
+ const fdr=addImg(state.images.fdr,5700000,3800000,'Insert Fire Danger Ratings image or screenshot');
+ const photos=state.images.photos.slice(0,4);
+ let photoContent='';
+ if(photos.length){
+   const cells=photos.map((u,i)=>shadeCell('FFFFFF',addImg(u,2500000,1800000,''),3400,{margin:25}));
+   for(let i=0;i<cells.length;i+=2)photoContent+=`<w:tr><w:trPr><w:trHeight w:val="2250" w:hRule="exact"/><w:cantSplit/></w:trPr>${cells[i]}${cells[i+1]||shadeCell('FFFFFF',p(''),3400,{margin:25})}</w:tr>`;
+   photoContent=`<w:tbl><w:tblPr><w:tblW w:w="6800" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="3400"/><w:gridCol w:w="3400"/></w:tblGrid>${photoContent}</w:tbl>`;
+ }else photoContent=p('Insert up to four photos or screenshots',{size:14,align:'center'});
+ const col1=panel('State Wide Overview',overview,8400,3000)+panel('Forestry Summary',summary,8400,2800)+panel('Current Fires with Forestry Resources',fireText,8400,8200);
+ const col2=panel('Current COP',cop,7000,7150)+panel('Fire Danger Ratings',fdr,7000,7150);
+ const timelineNote=state.weatherTimelines ? p('Weather timelines are included in the HTML/PDF published view.',{size:10,line:150}) : '';
+ const col3=panel('State Wide Forecast and Risk',p(state.forecastRisk,{size:14,line:190})+timelineNote,7000,5000)+panel('Fireground Images',photoContent,7000,9300);
+ const logoInfo=dataUrlInfo(logo,'logo');let logoXml='';
+ if(logoInfo){const ext=logoInfo.type==='png'?'png':'jpg',rid=`rId${imgNo+5}`;media.push({name:`word/media/logo.${ext}`,data:logoInfo.bytes});rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.${ext}"/>`);logoXml=imageXml(rid,1250000,520000,docPr++);}
+ const title=`<w:tbl><w:tblPr><w:tblW w:w="22400" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="20200"/><w:gridCol w:w="2200"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="1000" w:hRule="exact"/><w:cantSplit/></w:trPr>${shadeCell('173C30',p('Daily Situation Report',{size:30,bold:true,color:'FFFFFF'})+p(`Forestry Corporation                                      ${state.reportDate||''}   ${state.preparedBy||''}`,{size:13,color:'FFFFFF'}),20200,{valign:'center',margin:100})}${shadeCell('FFFFFF',logoXml,2200,{valign:'center',margin:30})}</w:tr></w:tbl>${p('',{size:2,line:25})}`;
+ const outer=`<w:tbl><w:tblPr><w:tblW w:w="22400" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="8400"/><w:gridCol w:w="7000"/><w:gridCol w:w="7000"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="14350" w:hRule="exact"/><w:cantSplit/></w:trPr>${shadeCell('FFFFFF',col1,8400,{margin:30})}${shadeCell('FFFFFF',col2,7000,{margin:30})}${shadeCell('FFFFFF',col3,7000,{margin:30})}</w:tr></w:tbl>`;
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${title}${outer}<w:sectPr><w:pgSz w:w="23818" w:h="16834" w:orient="landscape"/><w:pgMar w:top="260" w:right="260" w:bottom="260" w:left="260" w:header="0" w:footer="0" w:gutter="0"/><w:cols w:space="0"/><w:docGrid w:linePitch="360"/></w:sectPr></w:body></w:document>`;
+ const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`;
+ const rootRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`;
+ const docRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`;
+ const now=new Date().toISOString();
+ const core=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Forestry Daily Situation Report</dc:title><dc:creator>${xesc(state.preparedBy||'Forestry Corporation')}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+ const app=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>FFOS Daily SITREP</Application><AppVersion>2.1</AppVersion></Properties>`;
+ const enc=s=>new TextEncoder().encode(s);
+ return [{name:'[Content_Types].xml',data:enc(contentTypes)},{name:'_rels/.rels',data:enc(rootRels)},{name:'word/document.xml',data:enc(doc)},{name:'word/_rels/document.xml.rels',data:enc(docRels)},{name:'docProps/core.xml',data:enc(core)},{name:'docProps/app.xml',data:enc(app)},...media];
+}
+function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
+function u16(n){return new Uint8Array([n&255,(n>>>8)&255]);}
+function u32(n){return new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);}
+function concat(parts){let n=parts.reduce((s,p)=>s+p.length,0),o=new Uint8Array(n),i=0;for(const p of parts){o.set(p,i);i+=p.length;}return o;}
+function zipStore(files){
+ const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
+ for(const f of files){const name=enc.encode(f.name),data=f.data instanceof Uint8Array?f.data:new Uint8Array(f.data),crc=crc32(data);
+  const local=concat([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data]);locals.push(local);
+  centrals.push(concat([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]));offset+=local.length;
+ }
+ const central=concat(centrals),end=concat([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(central.length),u32(offset),u16(0)]);
+ return concat([...locals,central,end]);
+}
+function saveJson(){const payload={ffos:{suite:'Forestry Fire Operations Suite',module:'Daily SITREP',moduleVersion:'2.0',schemaVersion:'1.0',savedAt:new Date().toISOString()},data:state};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='FFOS_Daily_SITREP_'+(state.reportDate||'draft')+'.json';a.click();URL.revokeObjectURL(a.href)}
+function loadJson(e){let r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(r.result);mutate(()=>{state=(parsed&&parsed.ffos&&parsed.data)?parsed.data:parsed})}catch{alert('Could not read JSON file.')}};r.readAsText(e.target.files[0])}
+
+
+function weatherTimelineHtml(pkg){
+  const t=pkg && pkg.timelines;
+  if(!t || !Array.isArray(t.concurrence) || !t.concurrence.length) return '';
+
+  const labels=Array.isArray(t.labels)?t.labels:[];
+  const count=t.concurrence.length;
+
+  function shortDate(value){
+    const s=String(value||'').trim();
+    if(!s)return '';
+    const parts=s.split(/[\/\-]/);
+    if(parts.length>=2)return `${parts[0]}/${parts[1]}`;
+    return s;
+  }
+  function stamp(index){
+    const item=labels[index]||t.concurrence[index]||{};
+    const time=String(item.time||'').trim();
+    const date=shortDate(item.date);
+    if(!time)return date;
+    const firstDate=shortDate((labels[0]||{}).date);
+    const lastDate=shortDate((labels[count-1]||{}).date);
+    const multiDay=firstDate && lastDate && firstDate!==lastDate;
+    return multiDay && date ? `${date} ${time}` : time;
+  }
+  function transitionIndexes(items,keyFn){
+    const result=[0];
+    for(let i=1;i<items.length;i++){
+      if(keyFn(items[i])!==keyFn(items[i-1]))result.push(i);
+    }
+    if(items.length>1)result.push(items.length-1);
+    return [...new Set(result)];
+  }
+  function marks(indexes){
+    return indexes.map((idx,n)=>{
+      const pct=count<=1?0:(idx/(count-1))*100;
+      const cls=idx===0?'start':idx===count-1?'end':(n%2?'alt':'');
+      return `<span class="ffosTimelineMark ${cls}" style="left:${pct.toFixed(3)}%">${stamp(idx)}</span>`;
+    }).join('');
+  }
+  function row(name,items,classFn,keyFn){
+    const segments=items.map((x,i)=>`<span class="${classFn(x)}" title="${String(x.date||'')} ${String(x.time||'')}"></span>`).join('');
+    const indexes=transitionIndexes(items,keyFn);
+    return `<div class="ffosTimelineRow">
+      <div class="ffosTimelineName">${name}</div>
+      <div class="ffosTimelineTrackArea">
+        <div class="ffosWeatherTimeline">${segments}</div>
+        <div class="ffosTimelineLabels">${marks(indexes)}</div>
+      </div>
+    </div>`;
+  }
+
+  const concurrence=row(
+    'Fire weather',
+    t.concurrence,
+    x=>x.level||'normal',
+    x=>x.level||'normal'
+  );
+  const backBurn=row(
+    'Back burn',
+    Array.isArray(t.backBurn)?t.backBurn:[],
+    x=>x.suitable?'suitable':'notSuitable',
+    x=>x.suitable?'suitable':'notSuitable'
+  );
+
+  return `<div class="ffosWeatherTimelines">
+    <div class="ffosTimelineWidgetTitle">Weather timelines</div>
+    ${concurrence}${backBurn}
+  </div>`;
+}
+
+function deleteSyncedWeather(){
+  if(!state.weatherImported && !state.weatherTimelines && !state.weatherSync) return;
+  if(!confirm('Delete all synchronised weather from this Daily SITREP?\n\nThis removes the imported operational brief, timeline bars and synchronisation record. Local forecast and risk notes will be preserved.')) return;
+  state.weatherImported='';
+  state.weatherTimelines=null;
+  state.weatherSync=null;
+  state.weatherPackageMeta=null;
+  render();
+  saveDraft(true);
+}
+
+function applyWeatherPackageToSITREP(pkg){
+  if(!pkg || !pkg.ffos || pkg.ffos.module!=='Weather Dashboard'){
+    throw new Error('This is not an FFOS Weather Package.');
+  }
+  const imported=(pkg.operationalBrief || pkg.briefingNotes || '').trim();
+  if(!imported && !pkg.timelines) throw new Error('The weather package contains no briefing text or timelines.');
+
+  let mode='all';
+  if(state.weatherImported || state.weatherTimelines){
+    const answer=prompt(
+      'Synchronise Weather\n\n'+
+      '1 = Update imported brief and timeline bars\n'+
+      '2 = Update timeline bars only\n'+
+      '3 = Update imported brief only\n'+
+      '4 = Cancel\n\n'+
+      'Local forecast and risk notes and all other SITREP content will be preserved.',
+      '1'
+    );
+    if(answer===null || answer==='4') return;
+    mode=answer==='2'?'timelines':answer==='3'?'brief':'all';
+  }
+
+  if((mode==='all'||mode==='brief') && imported) state.weatherImported=imported;
+  if(mode==='all'||mode==='timelines') state.weatherTimelines=pkg.timelines||null;
+  state.weatherSync={
+    lastSynchronised:new Date().toLocaleString('en-AU'),
+    generatedAt:pkg.generatedAt||'',
+    moduleVersion:pkg.ffos.moduleVersion||''
+  };
+  state.weatherPackageMeta={
+    importedAt:new Date().toISOString(),
+    generatedAt:pkg.generatedAt||'',
+    moduleVersion:pkg.ffos.moduleVersion||''
+  };
+
+  active='risk';
+  render();
+  saveDraft(true);
+  alert('Weather synchronised. Existing SITREP content and local risk notes were preserved.');
+}
+async function importWeatherPackage(){
+  // Synchronise into the SITREP currently open in this tab.
+  // Try the clipboard first, then fall back to selecting a package file.
+  if(navigator.clipboard && navigator.clipboard.readText){
+    try{
+      const text=(await navigator.clipboard.readText()).trim();
+      if(text){
+        const pkg=JSON.parse(text);
+        if(pkg && pkg.ffos && pkg.ffos.module==='Weather Dashboard'){
+          applyWeatherPackageToSITREP(pkg);
+          return;
+        }
+      }
+    }catch(e){
+      // Clipboard access may be unavailable for local HTML files.
+    }
+  }
+  document.getElementById('weatherPackageFile').click();
+}
+function loadWeatherPackageFile(event){
+  const file=event.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{try{applyWeatherPackageToSITREP(JSON.parse(reader.result));}catch(e){alert(e.message||e);}};
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+
+
+function loadSitrepDraftSilent(){
+  const keys=['ffosDailySitrep_v2_1','ffosDailySitrep_v2_0','forestrySitrep_v3_0_1','forestrySitrep_v3_0'];
+  for(const key of keys){
+    const raw=localStorage.getItem(key);
+    if(raw){
+      try{state=JSON.parse(raw);return true;}catch(e){}
+    }
+  }
+  return false;
+}
+
+function importWeatherFromUrl(){
+  if(!location.hash.startsWith('#ffosWeather=')) return;
+  try{
+    loadSitrepDraftSilent();
+    render();
+    const encoded=location.hash.substring('#ffosWeather='.length);
+    const pkg=JSON.parse(decodeURIComponent(encoded));
+    history.replaceState(null,'',location.pathname+location.search);
+    applyWeatherPackageToSITREP(pkg);
+  }catch(e){
+    console.error('Unable to import weather package from URL',e);
+    alert('The attached FFOS Weather Package could not be read. Use Import Weather and select the JSON package instead.');
+  }
+}
+
+function loadExample(){mutate(()=>{
+ state.overview='Statewide fire activity remains elevated but manageable. Most incidents are being controlled or patrolled, with no significant new fire growth overnight.';
+ state.going=4;state.beingControlled=7;state.contained=12;state.patrol=8;state.advice=3;state.watchAct=1;state.emergency=0;
+ state.firesWithFC=6;state.firefightersCommitted=74;state.firefightersAvailable=110;state.appliancesCommitted=19;state.heavyPlantCommitted=8;state.aircraftCommitted=3;
+ state.forecastRisk='Hot and dry conditions are expected across western districts, with strengthening north-westerly winds ahead of a southerly change. Elevated fire behaviour is possible during the afternoon. Maintain readiness for initial attack and monitor the timing of the wind change.';
+ state.fires=[{name:'Example Fire',size:'12450',priority:'red',status:'Being Controlled',firefighters:'24',imt:'6',plant:'3',appliances:'7',aircraft:'1',narrative:'Western containment line secured overnight. Crews are strengthening control lines ahead of the forecast wind change.'},{name:'North Ridge Fire',size:'845',priority:'amber',status:'Patrol',firefighters:'12',imt:'2',plant:'1',appliances:'3',aircraft:'0',narrative:''}];
+ });
+}
+
+document.addEventListener('focusout',e=>{
+ if(e.target && ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) commitTypingChange();
+});
+
+// Keyboard shortcuts. Native text editing is preserved while a field is focused;
+// app-level undo/redo applies when Ctrl/Cmd+Z or Ctrl/Cmd+Y is pressed.
+document.addEventListener('keydown',e=>{
+ const mod=e.ctrlKey||e.metaKey;
+ if(!mod)return;
+ const key=e.key.toLowerCase();
+ if(key==='z'&&!e.shiftKey){e.preventDefault();undo();}
+ else if((key==='y')||(key==='z'&&e.shiftKey)){e.preventDefault();redo();}
+});
+
+window.addEventListener('beforeprint',()=>{
+ layoutMode=false;publishedView=true;applyViewModes();balancePreview();
+ document.querySelectorAll('#preview .layoutPanel').forEach(p=>p.style.minHeight='0');
+});
+window.addEventListener('resize',()=>scheduleBalance());
+
+restoreAutosave();
+ensureFireDefaults();
+ensureFireSort();
+ensurePageMode();
+ensurePanelState();
+lastSnapshot=snapshot();
+render();
+updateHistoryButtons();
+showSaveStatus('Autosave on');
+</script>
+<script src="../../Framework/js/ffos-publisher.js"></script>
+</body>
+</html>

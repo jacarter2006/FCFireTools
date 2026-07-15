@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FFOS Total Incident Register v1.1</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+ --green:#174f3b;--green2:#28745a;--pale:#eaf3ef;--line:#cbd7d2;
+ --ink:#1e2925;--muted:#62716b;--bg:#f4f6f5;--danger:#a7372c;--warn:#d89518;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+.top{background:var(--green);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand h1{font-size:21px;margin:0}.brand small{opacity:.86}
+.actions,.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:7px;padding:9px 13px;cursor:pointer;font-weight:700;background:#fff;color:var(--green)}
+.btn.primary{background:var(--green2);color:#fff}.btn.ghost{background:transparent;color:#fff;border:1px solid #ffffff70}
+.btn.danger{background:var(--danger);color:#fff}.btn.outline{border:1px solid var(--line)}
+.shell{max-width:1500px;margin:auto;padding:16px}
+.moduleStrip{max-width:1500px;margin:10px auto 0;padding:0 16px}
+.moduleStrip>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:#526159;font-size:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-weight:700}
+.tab.active{background:var(--green);color:#fff}
+.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 2px #00000008}
+.card h2,.card h3{margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:10px}
+.grid.two{grid-template-columns:repeat(2,minmax(220px,1fr))}
+.field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:8px;border:1px solid #b8c7c1;border-radius:6px;background:#fff}
+.field textarea{min-height:82px;resize:vertical}
+.sectionTitle{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--green2);font-weight:900;border-bottom:1px solid #dce5e1;padding-bottom:5px;margin:14px 0 10px}
+.status{padding:9px 11px;border-radius:7px;background:var(--pale);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px}.kpi span{font-size:12px;color:var(--muted)}.kpi b{font-size:23px;display:block;color:var(--green);margin-top:4px}
+.tableWrap{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;font-size:12px;text-align:left}
+th{background:var(--pale);position:sticky;top:0;z-index:1}
+tr:hover td{background:#f8fbf9}
+.pill{display:inline-block;padding:3px 7px;border-radius:999px;background:#e6eeea;font-size:11px;font-weight:800}
+.pill.active{background:#ffe7b5}.pill.complete{background:#dff0e7}.pill.s44{background:#f5d0cc}
+.right{margin-left:auto}.hint{font-size:12px;color:var(--muted)}
+.hide{display:none!important}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.open{display:flex}.modalBox{background:#fff;width:min(900px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:16px}
+.validation{color:#9b2c22;font-size:12px;font-weight:700;margin-top:8px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.grid,.grid.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}}
+@media print{.top,.moduleStrip,.tabs,.noPrint{display:none!important}.shell{max-width:none;padding:0}.card{border:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><h1>FFOS Total Incident Register <span style="font-weight:400">v1.0</span></h1><small>Simple incident recording, impact tracking and resource reporting</small></div>
+ <div class="actions">
+  <button class="btn ghost" onclick="location.href='../../Launcher/index.html'">FFOS Launcher</button>
+  <button class="btn ghost" onclick="document.getElementById('xlsxFile').click()">Import Excel</button>
+  <button class="btn" onclick="exportExcel()">Export Excel</button>
+  <button class="btn primary" onclick="newIncident()">New Incident</button>
+ </div>
+</header>
+<div class="moduleStrip"><div><span><strong>FFOS module:</strong> Total Incident Register</span><span><strong>Status:</strong> Initial Build</span><span><strong>Module version:</strong> 1.1</span><span><strong>Source:</strong> Total Incidents workbook</span></div></div>
+
+<main class="shell">
+<input id="xlsxFile" type="file" accept=".xlsx,.xls" hidden onchange="importExcel(event)">
+<input id="jsonFile" type="file" accept=".json,application/json" hidden onchange="importJson(event)">
+<div class="tabs noPrint">
+ <button class="tab active" data-tab="dashboard">Dashboard</button>
+ <button class="tab" data-tab="register">Incident Register</button>
+ <button class="tab" data-tab="entry">Incident Form</button>
+ <button class="tab" data-tab="settings">Data & Backup</button>
+</div>
+
+<section id="dashboard" class="panel active">
+ <div id="kpis" class="kpis"></div>
+ <div class="card">
+  <div class="toolbar"><div><h2 style="margin:0">Incident overview</h2><div class="hint">Current financial year summary</div></div>
+   <select id="dashYear" class="right" onchange="renderDashboard()"></select>
+  </div>
+  <div id="dashTable" class="tableWrap"></div>
+ </div>
+</section>
+
+<section id="register" class="panel">
+ <div class="card">
+  <div class="toolbar">
+   <div><h2 style="margin:0">Incident Register</h2><div class="hint">Search, review and amend incident records.</div></div>
+   <input id="search" class="right" placeholder="Search fire, ICON, FPA, LGA, forest…" oninput="renderRegister()">
+   <select id="yearFilter" onchange="renderRegister()"></select>
+   <button class="btn outline" onclick="newIncident()">New Incident</button>
+  </div>
+  <div id="registerTable" class="tableWrap"></div>
+ </div>
+</section>
+
+<section id="entry" class="panel">
+ <div class="card">
+  <div class="toolbar"><div><h2 id="formTitle" style="margin:0">New Incident</h2><div class="hint">Complete the incident record without editing the spreadsheet directly.</div></div>
+   <button class="btn outline right" onclick="duplicateIncident()">Duplicate</button>
+   <button class="btn danger" onclick="deleteIncident()">Delete</button>
+   <button class="btn primary" onclick="saveIncident()">Save Incident</button>
+  </div>
+  <div id="validation" class="validation"></div>
+  <div class="sectionTitle">Incident identification</div>
+  <div class="grid">
+   <div class="field"><label>Financial year</label><select id="financialYear" onchange="suggestFireNumber()"></select></div>
+   <div class="field"><label>Fire number *</label><input id="fireNumber"></div>
+   <div class="field"><label>Incident name *</label><input id="incidentName"></div>
+   <div class="field"><label>ICON reference</label><input id="iconRef"></div>
+   <div class="field"><label>Start date *</label><input id="startDate" type="date" onchange="calculateDays()"></div>
+   <div class="field"><label>Out date</label><input id="outDate" type="date" onchange="calculateDays()"></div>
+   <div class="field"><label>Total days</label><input id="totalDays" type="number" readonly></div>
+   <div class="field"><label>Record status</label><select id="recordStatus"><option>Draft</option><option>Active</option><option>Complete</option></select></div>
+  </div>
+
+  <div class="sectionTitle">Location</div>
+  <div class="grid">
+   <div class="field"><label>Division</label><select id="division"><option></option><option>HFD</option><option>SPD</option></select></div>
+   <div class="field"><label>FPA</label><input id="fpa" list="fpaList"></div>
+   <div class="field"><label>LGA</label><input id="lga"></div>
+   <div class="field"><label>State Forest</label><input id="stateForest"></div>
+   <div class="field"><label>Method of detection</label><select id="method"><option></option><option>000</option><option>Aviation</option><option>Camera</option><option>Fire Tower</option><option>FCNSW staff</option><option>ICON</option><option>Public report</option><option>RFS notification</option><option>Other</option></select></div>
+   <div class="field"><label>Entered from adjoining lands</label><select id="adjoining"><option></option><option>N</option><option>Y</option><option>N/A</option></select></div>
+   <div class="field" style="grid-column:span 2"><label>Adjoining land detail</label><input id="adjoiningDetail"></div>
+  </div>
+  <datalist id="fpaList"><option>FNC</option><option>NC</option><option>MNC</option><option>Hunter</option><option>FSC</option><option>Bathurst</option><option>Walcha</option><option>Bombala</option><option>Moss Vale</option><option>Tumut</option></datalist>
+
+  <div class="sectionTitle">Area and impact</div>
+  <div class="grid">
+   <div class="field"><label>Total State Forest area burnt (ha)</label><input id="sfArea" type="number" min="0" step="any" inputmode="decimal" placeholder="Type area or use arrows"></div>
+   <div class="field"><label>SPD plantation area burnt (ha)</label><input id="plantationArea" type="number" min="0" step="any" inputmode="decimal" placeholder="Subset of total area"></div>
+   <div class="field"><label>Hardwood plantation area burnt (ha)</label><input id="hardwoodArea" type="number" min="0" step="any" inputmode="decimal" placeholder="Subset of total area"></div>
+   <div class="field"><label>S44 declared</label><select id="s44"><option></option><option>N</option><option>Y</option></select></div>
+   <div class="field"><label>Fire investigation / PAL number</label><input id="investigation"></div>
+   <div class="field" style="grid-column:span 4"><label>Notes / damage</label><textarea id="notes"></textarea></div>
+  </div>
+
+  <div class="sectionTitle">Response and resources</div>
+  <div class="grid">
+   <div class="field"><label>Response time (min)</label><input id="responseTime" type="number" min="0" step="1" inputmode="numeric" placeholder="Type value or use arrows"></div>
+   <div class="field"><label>FC Cat 1</label><input id="cat1" type="number" min="0" step="1" inputmode="numeric" placeholder="Type value or use arrows"></div>
+   <div class="field"><label>FC Cat 7</label><input id="cat7" type="number" min="0" step="1" inputmode="numeric" placeholder="Type value or use arrows"></div>
+   <div class="field"><label>FC Cat 9</label><input id="cat9" type="number" min="0" step="1" inputmode="numeric" placeholder="Type value or use arrows"></div>
+   <div class="field"><label>FC heavy plant</label><input id="heavyPlant" type="number" min="0" step="1" inputmode="numeric" placeholder="Type value or use arrows"></div>
+   <div class="field"><label>FC aircraft</label><input id="aircraft" type="number" min="0" step="1" inputmode="numeric" placeholder="Type value or use arrows"></div>
+   <div class="field" style="grid-column:span 2"><label>Other agency response</label><textarea id="otherAgency"></textarea></div>
+  </div>
+  <div id="saveStatus" class="status">New incident record.</div>
+ </div>
+</section>
+
+<section id="settings" class="panel">
+ <div class="card">
+  <h2>Data and backup</h2>
+  <p class="hint">Records are saved locally in this browser. Export Excel or JSON regularly for organisational storage.</p>
+  <div class="toolbar">
+   <button class="btn outline" onclick="document.getElementById('xlsxFile').click()">Import Total Incidents workbook</button>
+   <button class="btn primary" onclick="exportExcel()">Export Total Incidents.xlsx</button>
+   <button class="btn outline" onclick="exportJson()">Export JSON backup</button>
+   <button class="btn outline" onclick="document.getElementById('jsonFile').click()">Import JSON backup</button>
+   <button class="btn danger" onclick="clearAll()">Clear local records</button>
+  </div>
+  <div id="dataStatus" class="status">No workbook imported in this session.</div>
+  <p class="hint" style="margin-top:12px">Excel import and export require internet access to load the browser spreadsheet library. The form, register and JSON backup remain available offline.</p>
+ </div>
+</section>
+</main>
+
+<script>
+const HEADERS=["Fire #","Incident Name","ICON Ref","FPA","LGA","SF","Method of Detection","Start Date","Out Date","Total Days","Total State Forest Area Burnt (ha)","SPD Plantation Area Burnt (ha)","Hardwood Plantation Area Burnt (ha)","Division (SPD/HFD)","Notes/Damage","Entered from adjoining lands, if Y provide detail","Response time (min)","FC Cat1","FC Cat7","FC Cat 9","FC Heavy Plant","FC Aircraft","Other agency","S44 Declared ","Fire Investigation/ PAL Number"];
+const KEY='ffos_total_incidents_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+let editingId=null;
+let importedWorkbook=null;
+
+const $=id=>document.getElementById(id);
+function uid(){return 'inc_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function saveLocal(){localStorage.setItem(KEY,JSON.stringify(records))}
+function nowFY(){
+ const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;
+ return m>=7?`${String(y).slice(2)}/${String(y+1).slice(2)}`:`${String(y-1).slice(2)}/${String(y).slice(2)}`;
+}
+function years(){
+ const set=new Set([nowFY(),...records.map(r=>r.financialYear).filter(Boolean)]);
+ return [...set].sort().reverse();
+}
+function dateToISO(v){
+ if(!v)return '';
+ if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+ if(typeof v==='number'){
+  const d=XLSX.SSF.parse_date_code(v); if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
+ }
+ const s=String(v).trim();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const d=new Date(s);return isNaN(d)?'':d.toISOString().slice(0,10);
+}
+function totalDays(a,b){
+ if(!a)return '';
+ const start=new Date(a+'T12:00:00'),end=b?new Date(b+'T12:00:00'):new Date();
+ return Math.max(1,Math.round((end-start)/86400000)+1);
+}
+function setTabs(){
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');$(b.dataset.tab).classList.add('active');
+  renderAll();
+ });
+}
+function openTab(id){document.querySelector(`[data-tab="${id}"]`).click()}
+function populateYears(){
+ const opts=years().map(y=>`<option>${y}</option>`).join('');
+ ['dashYear','yearFilter','financialYear'].forEach(id=>{
+  const el=$(id),current=el.value;el.innerHTML=(id==='yearFilter'?'<option value="">All years</option>':'')+opts;
+  if(current&&[...el.options].some(o=>o.value===current))el.value=current;
+  else if(id!=='yearFilter')el.value=nowFY();
+ });
+}
+function suggestNumber(fy=$('financialYear').value){
+ const nums=records.filter(r=>r.financialYear===fy).map(r=>{
+  const m=String(r.fireNumber||'').match(/(\d+)\s*$/);return m?+m[1]:0;
+ });
+ return `${fy} ${String(Math.max(0,...nums)+1).padStart(3,'0')}`;
+}
+function suggestFireNumber(){if(!editingId||!$('fireNumber').value)$('fireNumber').value=suggestNumber()}
+function newIncident(){
+ editingId=null;populateYears();
+ ['fireNumber','incidentName','iconRef','fpa','lga','stateForest','startDate','outDate','totalDays','adjoiningDetail','sfArea','plantationArea','hardwoodArea','investigation','notes','responseTime','cat1','cat7','cat9','heavyPlant','aircraft','otherAgency'].forEach(id=>$(id).value='');
+ ['division','method','adjoining','s44'].forEach(id=>$(id).value='');
+ $('recordStatus').value='Draft';$('financialYear').value=nowFY();$('fireNumber').value=suggestNumber();
+ $('formTitle').textContent='New Incident';$('validation').textContent='';$('saveStatus').textContent='New incident record.';
+ openTab('entry');
+}
+function formRecord(){
+ return {
+  id:editingId||uid(),financialYear:$('financialYear').value,fireNumber:$('fireNumber').value.trim(),
+  incidentName:$('incidentName').value.trim(),iconRef:$('iconRef').value.trim(),fpa:$('fpa').value.trim(),
+  lga:$('lga').value.trim(),stateForest:$('stateForest').value.trim(),method:$('method').value,
+  startDate:$('startDate').value,outDate:$('outDate').value,totalDays:+$('totalDays').value||null,
+  sfArea:+$('sfArea').value||0,plantationArea:+$('plantationArea').value||0,hardwoodArea:+$('hardwoodArea').value||0,division:$('division').value,
+  notes:$('notes').value.trim(),adjoining:$('adjoining').value,adjoiningDetail:$('adjoiningDetail').value.trim(),
+  responseTime:$('responseTime').value===''?'':+$('responseTime').value,
+  cat1:+$('cat1').value||0,cat7:+$('cat7').value||0,cat9:+$('cat9').value||0,
+  heavyPlant:+$('heavyPlant').value||0,aircraft:+$('aircraft').value||0,
+  otherAgency:$('otherAgency').value.trim(),s44:$('s44').value,investigation:$('investigation').value.trim(),
+  recordStatus:$('recordStatus').value,updatedAt:new Date().toISOString()
+ };
+}
+function saveIncident(){
+ calculateDays();const r=formRecord(),errors=[];
+ if(!r.fireNumber)errors.push('Fire number is required.');
+ if(!r.incidentName)errors.push('Incident name is required.');
+ if(!r.startDate)errors.push('Start date is required.');
+ if(r.outDate&&r.startDate&&r.outDate<r.startDate)errors.push('Out date cannot be before start date.');
+ if(r.plantationArea>r.sfArea)errors.push('SPD plantation area cannot exceed Total State Forest area burnt.');
+ if(r.hardwoodArea>r.sfArea)errors.push('Hardwood plantation area cannot exceed Total State Forest area burnt.');
+ if((r.plantationArea+r.hardwoodArea)>r.sfArea)errors.push('Combined plantation subsets cannot exceed Total State Forest area burnt.');
+ if(records.some(x=>x.fireNumber===r.fireNumber&&x.id!==r.id))errors.push('Fire number already exists.');
+ $('validation').textContent=errors.join(' ');
+ if(errors.length)return;
+ const i=records.findIndex(x=>x.id===r.id);
+ if(i>=0)records[i]={...records[i],...r};else records.unshift({...r,createdAt:new Date().toISOString()});
+ editingId=r.id;saveLocal();$('saveStatus').textContent='Incident saved locally at '+new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+ renderAll();
+}
+function editIncident(id){
+ const r=records.find(x=>x.id===id);if(!r)return;editingId=id;populateYears();
+ const map={financialYear:'financialYear',fireNumber:'fireNumber',incidentName:'incidentName',iconRef:'iconRef',fpa:'fpa',lga:'lga',stateForest:'stateForest',method:'method',startDate:'startDate',outDate:'outDate',totalDays:'totalDays',sfArea:'sfArea',plantationArea:'plantationArea',hardwoodArea:'hardwoodArea',division:'division',notes:'notes',adjoining:'adjoining',adjoiningDetail:'adjoiningDetail',responseTime:'responseTime',cat1:'cat1',cat7:'cat7',cat9:'cat9',heavyPlant:'heavyPlant',aircraft:'aircraft',otherAgency:'otherAgency',s44:'s44',investigation:'investigation',recordStatus:'recordStatus'};
+ Object.entries(map).forEach(([key,id])=>$(id).value=r[key]??'');
+ $('formTitle').textContent=`Edit ${r.fireNumber} — ${r.incidentName}`;$('validation').textContent='';$('saveStatus').textContent='Editing existing incident.';openTab('entry');
+}
+function deleteIncident(){
+ if(!editingId){alert('No saved incident is open.');return}
+ const r=records.find(x=>x.id===editingId);
+ if(!confirm(`Delete ${r?.fireNumber||'this incident'}?`))return;
+ records=records.filter(x=>x.id!==editingId);saveLocal();editingId=null;renderAll();openTab('register');
+}
+function duplicateIncident(){
+ if(!editingId){alert('Open a saved incident first.');return}
+ const r=records.find(x=>x.id===editingId);editingId=null;
+ $('fireNumber').value=suggestNumber(r.financialYear);$('incidentName').value=r.incidentName+' copy';$('formTitle').textContent='Duplicate Incident';$('saveStatus').textContent='Duplicated record — save to create it.';
+}
+function calculateDays(){$('totalDays').value=totalDays($('startDate').value,$('outDate').value)}
+function statusPill(r){
+ const s=(r.recordStatus||'Draft').toLowerCase();
+ return `<span class="pill ${s==='active'?'active':s==='complete'?'complete':''}">${r.recordStatus||'Draft'}</span>${r.s44==='Y'?' <span class="pill s44">S44</span>':''}`;
+}
+function renderRegister(){
+ const q=($('search').value||'').toLowerCase(),fy=$('yearFilter').value;
+ const list=records.filter(r=>(!fy||r.financialYear===fy)&&JSON.stringify(r).toLowerCase().includes(q));
+ $('registerTable').innerHTML=list.length?`<table><thead><tr><th>Fire #</th><th>Incident</th><th>Start</th><th>FPA / LGA</th><th>State Forest</th><th>Area (ha)</th><th>Duration</th><th>Resources</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${r.fireNumber||''}</b><br><span class="hint">${r.iconRef||''}</span></td><td>${r.incidentName||''}</td><td>${r.startDate||''}</td><td>${r.fpa||'—'}<br>${r.lga||''}</td><td>${r.stateForest||'—'}</td><td>Total SF ${r.sfArea||0}<br>SPD plantation ${r.plantationArea||0}<br>Hardwood plantation ${r.hardwoodArea||0}</td><td>${r.totalDays||totalDays(r.startDate,r.outDate)||'—'} days</td><td>C1 ${r.cat1||0} · C7 ${r.cat7||0} · C9 ${r.cat9||0}<br>Plant ${r.heavyPlant||0} · Aircraft ${r.aircraft||0}</td><td>${statusPill(r)}</td><td><button class="btn outline" onclick="editIncident('${r.id}')">Open</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No incidents match the current filters.</div>';
+}
+function renderDashboard(){
+ const fy=$('dashYear').value||nowFY(),list=records.filter(r=>r.financialYear===fy);
+ const sum=k=>list.reduce((a,r)=>a+(+r[k]||0),0);
+ const response=list.filter(r=>Number.isFinite(+r.responseTime)&&r.responseTime!=='');
+ const avg=response.length?Math.round(response.reduce((a,r)=>a+(+r.responseTime||0),0)/response.length):0;
+ const data=[['Incidents',list.length],['Active',list.filter(r=>r.recordStatus==='Active').length],['Total SF area burnt',sum('sfArea').toFixed(2)+' ha'],['SPD plantation burnt',sum('plantationArea').toFixed(2)+' ha'],['Hardwood plantation burnt',sum('hardwoodArea').toFixed(2)+' ha'],['Average response',avg+' min'],['S44 declarations',list.filter(r=>r.s44==='Y').length]];
+ $('kpis').innerHTML=data.map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ const byDivision=['HFD','SPD'].map(d=>({d,count:list.filter(r=>r.division===d).length,area:list.filter(r=>r.division===d).reduce((a,r)=>a+(+r.sfArea||0),0)}));
+ $('dashTable').innerHTML=`<table><thead><tr><th>Division</th><th>Incidents</th><th>State Forest area</th><th>Cat 1</th><th>Cat 7</th><th>Cat 9</th><th>Heavy plant</th><th>Aircraft</th></tr></thead><tbody>${byDivision.map(x=>{const l=list.filter(r=>r.division===x.d);const s=k=>l.reduce((a,r)=>a+(+r[k]||0),0);return `<tr><th>${x.d}</th><td>${x.count}</td><td>${x.area.toFixed(2)} ha</td><td>${s('cat1')}</td><td>${s('cat7')}</td><td>${s('cat9')}</td><td>${s('heavyPlant')}</td><td>${s('aircraft')}</td></tr>`}).join('')}</tbody></table>`;
+}
+function renderAll(){populateYears();renderRegister();renderDashboard()}
+function excelRow(r){return [r.fireNumber,r.incidentName,r.iconRef,r.fpa,r.lga,r.stateForest,r.method,r.startDate,r.outDate,r.totalDays,r.sfArea,r.plantationArea,r.hardwoodArea,r.division,r.notes,r.adjoining==='Y'?(r.adjoiningDetail?`Y - ${r.adjoiningDetail}`:'Y'):r.adjoining,r.responseTime,r.cat1,r.cat7,r.cat9,r.heavyPlant,r.aircraft,r.otherAgency,r.s44,r.investigation]}
+function importExcel(e){
+ const file=e.target.files[0];if(!file)return;
+ if(typeof XLSX==='undefined'){alert('Excel library is unavailable. Check internet access or use JSON backup.');return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   importedWorkbook=XLSX.read(reader.result,{type:'array',cellDates:true});
+   const currentSheet=[...importedWorkbook.SheetNames].reverse().find(n=>/^\d{4}\s+\d{4}$/.test(n))||importedWorkbook.SheetNames[0];
+   const rows=XLSX.utils.sheet_to_json(importedWorkbook.Sheets[currentSheet],{header:1,defval:''});
+   const headerIndex=rows.findIndex(row=>String(row[0]).trim()==='Fire #');
+   if(headerIndex<0)throw new Error('Fire # header not found.');
+   const fy=currentSheet.match(/^(\d{4})\s+(\d{4})$/);
+   const fyCode=fy?`${fy[1].slice(2)}/${fy[2].slice(2)}`:nowFY();
+   const headers=rows[headerIndex].map(x=>String(x||'').trim().toLowerCase());
+   const col=(...names)=>{for(const name of names){const i=headers.findIndex(h=>h===name.toLowerCase()||h.includes(name.toLowerCase()));if(i>=0)return i}return -1};
+   const c={
+    fire:col('fire #'),name:col('incident name'),icon:col('icon ref'),fpa:col('fpa'),lga:col('lga'),sf:col('sf'),
+    method:col('method of detection'),start:col('start date'),out:col('out date'),days:col('total days'),
+    totalArea:col('total state forest area','sf area (ha)','sf area'),
+    spdArea:col('spd plantation area'),
+    hardwoodArea:col('hardwood plantation area'),
+    division:col('division'),notes:col('notes/damage'),adjoining:col('entered from adjoining'),
+    response:col('response time'),cat1:col('fc cat1'),cat7:col('fc cat7'),cat9:col('fc cat 9'),
+    plant:col('fc heavy plant'),aircraft:col('fc aircraft'),other:col('other agency'),
+    s44:col('s44 declared'),investigation:col('fire investigation')
+   };
+   const value=(row,index)=>index>=0?row[index]:'';
+   const loaded=rows.slice(headerIndex+1).filter(row=>value(row,c.fire)&&value(row,c.name)).map(row=>({
+    id:uid(),financialYear:fyCode,fireNumber:String(value(row,c.fire)),incidentName:String(value(row,c.name)),
+    iconRef:String(value(row,c.icon)||''),fpa:String(value(row,c.fpa)||''),lga:String(value(row,c.lga)||''),
+    stateForest:String(value(row,c.sf)||''),method:String(value(row,c.method)||''),startDate:dateToISO(value(row,c.start)),
+    outDate:dateToISO(value(row,c.out)),totalDays:+value(row,c.days)||totalDays(dateToISO(value(row,c.start)),dateToISO(value(row,c.out))),
+    sfArea:+value(row,c.totalArea)||0,plantationArea:+value(row,c.spdArea)||0,hardwoodArea:+value(row,c.hardwoodArea)||0,
+    division:String(value(row,c.division)||''),notes:String(value(row,c.notes)||''),
+    adjoining:String(value(row,c.adjoining)||'').startsWith('Y')?'Y':String(value(row,c.adjoining)||''),
+    adjoiningDetail:String(value(row,c.adjoining)||'').replace(/^Y\s*[-:]?\s*/,'').trim(),
+    responseTime:value(row,c.response),cat1:+value(row,c.cat1)||0,cat7:+value(row,c.cat7)||0,cat9:+value(row,c.cat9)||0,
+    heavyPlant:+value(row,c.plant)||0,aircraft:+value(row,c.aircraft)||0,otherAgency:String(value(row,c.other)||''),
+    s44:String(value(row,c.s44)||''),investigation:String(value(row,c.investigation)||''),
+    recordStatus:value(row,c.out)?'Complete':'Active',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
+   }));
+   if(loaded.length&&confirm(`Import ${loaded.length} incident records from ${currentSheet}? Existing matching fire numbers will be updated.`)){
+    loaded.forEach(r=>{const i=records.findIndex(x=>x.fireNumber===r.fireNumber);if(i>=0)records[i]={...records[i],...r,id:records[i].id};else records.push(r)});
+    saveLocal();$('dataStatus').textContent=`Imported ${loaded.length} records from ${file.name}, sheet ${currentSheet}.`;renderAll();openTab('register');
+   }
+  }catch(err){alert('Could not import workbook: '+err.message)}
+ };
+ reader.readAsArrayBuffer(file);e.target.value='';
+}
+function exportExcel(){
+ if(typeof XLSX==='undefined'){alert('Excel library is unavailable. Check internet access or export JSON instead.');return}
+ let book=importedWorkbook||XLSX.utils.book_new();
+ years().forEach(fy=>{
+  const list=records.filter(r=>r.financialYear===fy);
+  if(!list.length)return;
+  const sheetName=`20${fy.slice(0,2)} 20${fy.slice(3,5)}`;
+  const rows=[Array(25).fill(''),HEADERS,...list.sort((a,b)=>(a.fireNumber||'').localeCompare(b.fireNumber||'')).map(excelRow)];
+  rows[0][9]='Totals:';rows[0][10]=list.reduce((a,r)=>a+(+r.sfArea||0),0);rows[0][11]=list.reduce((a,r)=>a+(+r.plantationArea||0),0);rows[0][12]=list.reduce((a,r)=>a+(+r.hardwoodArea||0),0);rows[0][17]='Weight of attack';
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[12,28,14,12,20,22,20,12,12,10,20,20,22,16,42,34,16,9,9,9,13,11,28,13,24].map(w=>({wch:w}));
+  if(book.SheetNames.includes(sheetName)){book.Sheets[sheetName]=ws}else XLSX.utils.book_append_sheet(book,ws,sheetName);
+ });
+ XLSX.writeFile(book,'Total Incidents - FFOS Export.xlsx');
+}
+function exportJson(){
+ const blob=new Blob([JSON.stringify({module:'FFOS Total Incident Register',version:'1.1',exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='FFOS_Total_Incident_Register_Backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importJson(e){
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),list=Array.isArray(o)?o:o.records;if(!Array.isArray(list))throw Error();records=list;saveLocal();renderAll();$('dataStatus').textContent=`Imported ${records.length} records from JSON.`}catch{alert('Invalid JSON backup.')}};r.readAsText(f);e.target.value='';
+}
+function clearAll(){if(confirm('Clear all locally stored incident records? Export a backup first.')){records=[];saveLocal();renderAll();newIncident()}}
+setTabs();populateYears();renderAll();
+</script>
+</body>
+</html>

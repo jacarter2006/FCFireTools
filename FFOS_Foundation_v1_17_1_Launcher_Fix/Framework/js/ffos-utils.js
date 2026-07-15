@@ -1,0 +1,1 @@
+window.FFOS=window.FFOS||{};FFOS.utils={formatDate(date=new Date()){return new Intl.DateTimeFormat('en-AU',{dateStyle:'medium',timeStyle:'short'}).format(date)}};

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Forestry Resource Planner",
+    "version": "0.5",
+    "status": "Production Candidate",
+    "badge": "dev",
+    "path": "../Applications/Resource Planner/index.html",
+    "description": "Weekly regional readiness, resource coordination, publication history and NSW overview."
+  },
+  {
+    "name": "Total Incident Register",
+    "version": "1.1",
+    "status": "Production Candidate",
+    "badge": "dev",
+    "path": "../Applications/Total Incident Register/index.html",
+    "description": "Incident recording, impact tracking, resource reporting and Excel register export."
+  },
+  {
+    "name": "Incident Action Plan",
+    "version": "5.4.2",
+    "status": "Development",
+    "badge": "dev",
+    "path": "../Applications/Incident Action Plan/index.html",
+    "description": "Simple-fire IAP builder with A3 publishing, flexible layout and weather synchronisation."
+  },
+  {
+    "name": "Daily SITREP",
+    "version": "2.7",
+    "status": "Production Candidate",
+    "badge": "production",
+    "path": "../Applications/SITREP/index.html",
+    "description": "Daily operational situation reporting with A3, A4 landscape and A4 portrait publishing."
+  },
+  {
+    "name": "Fire Behaviour Calculator",
+    "version": "1.6",
+    "status": "Production",
+    "badge": "production",
+    "path": "../Applications/Fire Behaviour/index.html",
+    "description": "Forest fire behaviour calculations, hourly spreadsheet analysis and Weather Dashboard handoff."
+  },
+  {
+    "name": "Weather Dashboard",
+    "version": "3.4.1",
+    "status": "Production Candidate",
+    "badge": "dev",
+    "path": "../Applications/Weather/index.html",
+    "description": "Weather analysis, risk timelines, back burn windows and operational briefing outputs."
+  },
+  {
+    "name": "Point Weather Forecast",
+    "version": "1.0",
+    "status": "Production Candidate",
+    "badge": "dev",
+    "path": "../Applications/Point Weather Forecast/index.html",
+    "description": "Converts BoM IWF PDF, Excel, CSV, pasted text or images into the Point Forecast CSV template."
+  },
+  {
+    "name": "Hotspot Monitor",
+    "version": "2.0",
+    "status": "Beta",
+    "badge": "beta",
+    "path": "../Applications/Hotspot Monitor/index.html",
+    "description": "Satellite hotspot monitoring and tracking."
+  }
+]

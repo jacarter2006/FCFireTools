@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFOS Weather Dashboard v3.4.1</title>
+<style>
+:root{--bg:#0f172a;--panel:#111827;--card:#1f2937;--text:#e5e7eb;--muted:#9ca3af;--grid:#334155;--accent:#38bdf8;--green:#22c55e;--yellow:#eab308;--orange:#f97316;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header,.wrap{max-width:1220px;margin:auto}header{padding:18px 18px 6px}.wrap{padding:10px 18px 30px}.brandHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.brandText{min-width:0;flex:1}.brandLogo{width:180px;max-width:28vw;background:white;border-radius:4px;padding:8px;object-fit:contain}.creditLine{font-size:.82rem;color:#cbd5e1;margin:8px 0 0;line-height:1.3}@media(max-width:700px){.brandHeader{display:block}.brandLogo{width:160px;max-width:70vw;margin:12px 0 0}}h1{font-size:1.5rem;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 10px}p{color:var(--muted);line-height:1.45}.panel{background:var(--panel);border:1px solid #263244;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+input[type=file]{width:100%;padding:12px;border:1px dashed #475569;border-radius:12px;background:#0b1220;color:var(--text)}
+.grid{display:grid;gap:12px}.cards{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.card{background:var(--card);border:1px solid #374151;border-radius:14px;padding:12px}.card h3{font-size:.88rem;color:var(--muted);font-weight:650;margin:0 0 6px}.big{font-size:1.75rem;font-weight:780}.small{font-size:.84rem;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:4px 9px;font-size:.78rem;font-weight:800;color:#111827}.normal{background:#334155;color:#cbd5e1}.elevated{background:var(--yellow)}.high{background:var(--orange)}.critical{background:var(--red);color:#fee2e2}.watch{background:#78350f;color:#fde68a}.bad{background:#7f1d1d;color:#fecaca}.good{background:#064e3b;color:#bbf7d0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.controls label{font-size:.8rem;color:#cbd5e1}.controls input{width:100%;padding:8px;border-radius:8px;border:1px solid #374151;background:#0b1220;color:var(--text);margin-top:4px}.controlGroup{border:1px solid #263244;border-radius:12px;padding:10px;background:#0b1220}.controlGroup h3{font-size:.9rem;margin:0 0 8px;color:#cbd5e1}.inline{display:flex;gap:8px;align-items:end}.inline>*{flex:1}.inline input[type=checkbox]{width:auto;transform:translateY(-2px)}
+.actions,.paramBar,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.actions{margin-top:10px}.actions button,.paramBar button,.tab{background:#0b1220;color:var(--text);border:1px solid #374151;border-radius:10px;padding:9px 11px;cursor:pointer}.actions button:hover,.paramBar button:hover,.tab:hover{border-color:var(--accent)}.tab.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.paramBar{margin:8px 0 10px}.paramBar label{font-size:.85rem;color:#cbd5e1;background:#0b1220;border:1px solid #263244;border-radius:999px;padding:7px 9px;display:flex;gap:6px;align-items:center}.paramBar input{accent-color:var(--accent)}
+.chartWrap{position:relative}canvas{width:100%;height:390px;background:#0b1220;border-radius:12px;border:1px solid #263244}.tooltip{position:absolute;pointer-events:none;display:none;min-width:230px;background:#020617;border:1px solid #475569;border-radius:10px;padding:8px 9px;color:#e5e7eb;font-size:.82rem;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:4}.timelineTip{position:fixed;pointer-events:none;display:none;max-width:310px;background:#020617;border:1px solid #475569;border-radius:10px;padding:9px 10px;color:#e5e7eb;font-size:.82rem;box-shadow:0 10px 30px rgba(0,0,0,.42);z-index:20}.timelineTip .muted{color:#94a3b8}.timelineTip .row{display:flex;justify-content:space-between;gap:12px;margin-top:2px}.tooltip .muted{color:#94a3b8}.tooltip .row{display:flex;justify-content:space-between;gap:12px}.legend,.conLegend{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0}.legend span,.conLegend span{font-size:.82rem;color:#cbd5e1}.sw{display:inline-block;width:10px;height:10px;border-radius:999px;margin-right:5px;vertical-align:-1px}.c0,.c1,.c2,.c3{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.c0{background:#334155}.c1{background:rgba(234,179,8,.42)}.c2{background:rgba(249,115,22,.48)}.c3{background:rgba(239,68,68,.56)}
+.timeline{display:flex;gap:1px;min-height:26px;border:1px solid #263244;border-radius:8px;overflow:hidden;background:#020617}.timelineBlock{margin-top:10px}.timelineBlockTight{margin-top:14px}.timelineTitle{font-size:.9rem;font-weight:700;color:#e5e7eb;margin:0 0 6px}.fmseg{flex:1;min-width:3px;background:#334155}.fmseg.inWindow{background:#38bdf8}.fmseg.inRange{background:#164e63}.fmseg.ideal{background:#22c55e}.fmseg.both{background:linear-gradient(90deg,#38bdf8 0 50%,#22c55e 50% 100%)}.seg{flex:1;min-width:3px}.seg.normal{background:#334155}.seg.elevated{background:#eab308}.seg.high{background:#f97316}.seg.critical{background:#ef4444}.timelineLabels{display:flex;justify-content:space-between;color:#94a3b8;font-size:.78rem;margin-top:4px}.note{font-size:.86rem;color:#cbd5e1}.hidden{display:none}.err{color:#fecaca;background:#450a0a;border:1px solid #7f1d1d;border-radius:10px;padding:10px;margin-top:10px}.chartNote{font-size:.84rem;color:var(--muted);margin:6px 0 0}
+.tableWrap{overflow:auto;max-height:470px;border:1px solid #263244;border-radius:12px}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:8px 10px;border-bottom:1px solid #263244;white-space:nowrap;text-align:right}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:#111827;color:#cbd5e1}tr:hover{background:#172033}.riskrow{border-left:4px solid transparent}.riskrow.elevated{border-left-color:var(--yellow)}.riskrow.high{border-left-color:var(--orange)}.riskrow.critical{border-left-color:var(--red)}
+.briefingBox{width:100%;min-height:160px;resize:vertical;border:1px solid #263244;border-radius:12px;background:#0b1220;color:#e5e7eb;padding:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem;line-height:1.45}.changeDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f97316;margin-right:6px}
+
+.versionTag{font-size:.9rem;color:#94a3b8;font-weight:700;margin-left:6px}.welcomePanel{background:linear-gradient(135deg,#0b1220,#102032);border-color:#334155}.welcomePanel h2{font-size:1.25rem}.workflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}.workflowStep{background:#111827;border:1px solid #263244;border-radius:12px;padding:12px;color:#e5e7eb}.workflowStep b{display:block;font-size:.95rem;margin-bottom:4px}.workflowStep span{color:#9ca3af;font-size:.84rem}.actions button.fireTool{background:#2E7D32;color:white;border-color:#1b5e20;font-weight:800}.actions button.fireTool:hover{background:#388E3C;border-color:#66bb6a}
+
+.aboutOverlay{position:fixed;inset:0;background:rgba(2,6,23,.72);display:none;align-items:center;justify-content:center;z-index:1000;padding:18px}.aboutOverlay.show{display:flex}.aboutBox{width:min(720px,96vw);max-height:86vh;overflow:auto;background:#0b1220;border:1px solid #475569;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.55);padding:18px}.aboutBox h2{margin:0 0 8px}.aboutBox h3{font-size:1rem;margin:16px 0 6px;color:#cbd5e1}.aboutBox p,.aboutBox li{color:#cbd5e1}.aboutMeta{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;border:1px solid #263244;border-radius:12px;padding:12px;background:#111827;margin:12px 0}.aboutMeta b{color:#94a3b8}.aboutClose{float:right;background:#334155!important;color:#e5e7eb!important;border-color:#475569!important}.locationLink{color:#38bdf8;text-decoration:none}.locationLink:hover{text-decoration:underline}
+@media(max-width:700px){canvas{height:320px}.big{font-size:1.45rem}th,td{font-size:.8rem;padding:7px}}
+
+.operationalSummary{background:linear-gradient(135deg,#102032,#132a36);border-color:#3b5266}
+.operationalSummary h2{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.operationalSummaryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.operationalMetric{background:#0b1220;border:1px solid #334155;border-radius:12px;padding:11px}
+.operationalMetric .label{font-size:.78rem;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.operationalMetric .value{font-size:1.35rem;font-weight:800;margin-top:4px;color:#f8fafc}
+.operationalMetric .detail{font-size:.78rem;color:#94a3b8;margin-top:3px;line-height:1.3}
+.operationalBrief{width:100%;min-height:120px;resize:vertical;border:1px solid #263244;border-radius:12px;background:#08101d;color:#e5e7eb;padding:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem;line-height:1.45}
+.packageStatus{font-size:.82rem;color:#94a3b8;margin-left:4px}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brandHeader">
+    <div class="brandText">
+      <h1>FFOS Weather Dashboard <span class="versionTag">v3.2</span></h1>
+      <p>Operational decision support for bushfire weather planning. Upload a BoM point forecast CSV to generate fire-weather concurrence, potential back burn windows, wind change flags and briefing notes.</p>
+      <div class="creditLine">Forestry Fire Operations Suite · Bushfire Weather Briefing Dashboard</div>
+    </div>
+    <img class="brandLogo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAeAB4AAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCADBAfIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiqmq6nbaJpd5qN5IIbO0he4mkPREVSzH8ADQJu2rPmj9oL9pQfDn9oDwDoEUrrplo/na1tfClbgGNAR6xrmTB67lr6ir8aviZ43ufiR4/wBe8TXRfzNSunmVJDkxx5xGmf8AZQKv4V+mf7JvxK/4Wb8EtDuppmm1LTl/sy9aQ5YyRAAMT3LIUYn1JrKMrtng4DG/WK9SD2eq/L/I9iooorU98KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAr5r/AG8PiZ/whnwg/sK1uGh1LxHL9lAQ4Itlw0xz6H5UI7hzX0pX5efto/E0fET42ajb2twZtL0Jf7NtwPu71P75h/203DPcItRN2R5OZ1/Y4dpby0/zPB6+qv8Agn58TB4a+JN94Tu5mWz1+HNup5UXMQLD6bk3jPchRXyrWp4X8RXvhDxJpmt6dIYr7T7mO6hcdmRgwz7cciuZOzufF4as6FWNRdD9p6KxfBniqy8ceE9I8Qac++y1K1juY89QGUHafcHII9Qa2q7D9JTUldBRRRQMKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAOE+OPxFj+FXwr8Q+JDIqXNrblbQOM7rh/liGO/zEE+wNfkHPPJdTyTTO0ssjF3djksxOSTX2j/wUV+JhmvdA8CWk6mOFf7Tv0Xk7zlIVJ7YXzGx/tKfSviquao7ux8Rm9f2tf2a2j+fUKKKKzPDP0G/4J7fE0694D1TwbeXAe60Sbz7SNvvfZpSSQPULJu+nmKPSvrWvyb/AGXviX/wqz40aDqc9wtvpl1J9gv2c4UQSEAsx7BW2v8A8Br9YwcjI6V0wd0fdZVX9th1F7x0/wAhaKKK0PZCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACoL++t9Lsbi8u5kt7W3jaaWWQ4VEUZZiewABNT186ftz/ABL/AOEH+DM2kW7gah4jk+woN2GEA+aZgO4xtT/tpSbsrmFeqqFKVR9D8/Pix48uPib8R/EHia44OoXTSRp/ciHyxr+CBR+FclRRXGfmspOcnKW7CiiigkK/WL9lv4l/8LS+C2g6lNKsupWif2ffYOT5sQAyfdl2P/wKvydr6z/4J6/Es6F4/wBT8G3LqLTXIftFvuPIuIgTgf70Zcn/AK5rWkHZns5VX9jiFF7S0/yP0IooorpPugooooAKKKKACiiigAoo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" alt="Forestry Corporation logo">
+  </div>
+</header>
+
+<div style="max-width:1220px;margin:10px auto 0;padding:0 18px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;
+              background:#111827;border:1px solid #334155;border-radius:12px;padding:9px 12px;
+              color:#cbd5e1;font-size:.82rem">
+    <span><strong style="color:#e5e7eb">FFOS module:</strong> Weather Dashboard</span>
+    <span><strong style="color:#e5e7eb">Status:</strong> Production Candidate</span>
+    <span><strong style="color:#e5e7eb">Module version:</strong> 3.4.1</span>
+    <span><strong style="color:#e5e7eb">Migration source:</strong> v2.5.9</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="welcome" class="panel welcomePanel">
+    <h2>Bushfire Weather Briefing Dashboard</h2>
+    <p class="note"><strong>Version 2.5.4</strong> · Suggested workflow for a forecast briefing.</p>
+    <div class="workflow">
+      <div class="workflowStep"><b>1. Upload BoM forecast</b><span>Load the point forecast CSV.</span></div>
+      <div class="workflowStep"><b>2. Review concurrence</b><span>Identify periods where adverse fire-weather triggers overlap.</span></div>
+      <div class="workflowStep"><b>3. Review potential back burn windows</b><span>Check windows that meet your selected operational criteria.</span></div>
+      <div class="workflowStep"><b>4. Generate briefing notes</b><span>Copy the automatically generated summary into a briefing or SITREP.</span></div>
+      <div class="workflowStep"><b>5. Open Forest calculator</b><span>Launch the Fire Behaviour Calculator when detailed forest behaviour is required.</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <input id="file" type="file" accept=".csv,text/csv">
+    <div id="err" class="err hidden"></div>
+    <p class="note">Fire Weather Concurrence is separate from official FBI. It counts how many enabled adverse forecast factors occur at the same time: 1 = yellow, 2 = orange, 3+ = red.</p>
+    <div class="controls" id="thresholdControls"></div>
+    <div class="actions">
+      <button id="downloadHighlighted" type="button">Download coloured analysis XLS</button>
+      <button id="downloadPotential" type="button">Download Potential Back Burn Windows XLS</button>
+      <button id="downloadGraphA3" type="button">Download A3 graph PNG</button>
+      <button id="exportWeatherPackage" type="button">Export FFOS Weather Package</button>
+      <button id="sendWeatherToIAP" type="button">Synchronise IAP</button>
+      <button id="sendWeatherToSITREP" type="button">Synchronise Daily SITREP</button>
+      <button id="resetDefaults" type="button">Reset trigger defaults</button>
+      <button id="openForestCalc" class="fireTool" type="button">🌲 Fire Behaviour Calculator (Forest)</button>
+      <button id="aboutBtn" type="button">ℹ About / release notes</button>
+    </div>
+  </section>
+
+  <section id="summary" class="grid cards"></section>
+
+
+  <section id="operationalSummaryPanel" class="panel operationalSummary">
+    <h2><span>Today’s Operational Weather Summary</span><span class="badge normal" id="operationalSummaryRisk">Awaiting forecast</span></h2>
+    <p class="note">A concise at-a-glance summary generated from the uploaded forecast and current dashboard settings.</p>
+    <div id="operationalSummaryGrid" class="operationalSummaryGrid"></div>
+  </section>
+
+
+  <section class="panel">
+    <h2>Operational timelines</h2>
+    <p class="note">Use these two timelines together: the top row shows fire-weather risk periods, and the row below shows potential back burn windows using the selected criteria.</p>
+    <div class="timelineBlock">
+      <div class="timelineTitle">Fire Weather Concurrence</div>
+      <div id="timeline" class="timeline"></div>
+      <div id="timelineLabels" class="timelineLabels"></div>
+      <div class="conLegend"><span><i class="c0"></i>Normal</span><span><i class="c1"></i>Elevated</span><span><i class="c2"></i>High</span><span><i class="c3"></i>Critical</span></div>
+    </div>
+    <div class="timelineBlock timelineBlockTight">
+      <div class="timelineTitle">Potential Back Burn Windows</div>
+      <div id="idealTimeline" class="timeline"></div>
+      <div id="idealTimelineLabels" class="timelineLabels"></div>
+      <div class="conLegend"><span><i class="c0"></i>Outside criteria</span><span><i class="c1" style="background:#22c55e"></i>Potential window</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Wind change detection</h2>
+    <p class="note">Flags forecast hours where wind direction shifts or wind speed increases beyond the selected thresholds compared with the previous forecast hour.</p>
+    <div class="controls">
+      <div class="controlGroup"><h3>Direction shift</h3><label>Degrees ≥<input id="windDirThreshold" type="number" step="1" value="45"></label></div>
+      <div class="controlGroup"><h3>Speed increase</h3><label>km/h increase ≥<input id="windSpeedThreshold" type="number" step="1" value="15"></label></div>
+      <div class="controlGroup"><h3>Look-back period</h3><label>Forecast hours<input id="windLookback" type="number" step="1" min="1" value="1"></label></div>
+    </div>
+    <div id="windChangeSummary" class="grid cards" style="margin-top:10px"></div>
+    <div class="tableWrap" style="margin-top:10px"><table id="windChanges"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Automatic briefing notes</h2>
+    <p class="note">Auto-generated from the uploaded forecast, trigger settings, wind changes and burn-window rules. Edit before using in an operational briefing.</p>
+    <textarea id="briefingNotes" class="briefingBox" readonly></textarea>
+    <div class="actions">
+      <button id="copyBriefing" type="button">Copy briefing notes</button>
+      <button id="downloadBriefing" type="button">Download briefing notes</button>
+    </div>
+    <h2 style="margin-top:18px">Operational brief</h2>
+    <p class="note">A shorter narrative suitable for an IAP, Daily SITREP, email or spoken briefing.</p>
+    <textarea id="operationalBrief" class="operationalBrief" readonly></textarea>
+    <div class="actions">
+      <button id="generateOperationalBrief" type="button">Generate Operational Brief</button>
+      <button id="copyOperationalBrief" type="button">Copy Operational Brief</button>
+      <button id="downloadOperationalBrief" type="button">Download Operational Brief</button>
+      <span id="weatherPackageStatus" class="packageStatus"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Potential Back Burn Windows</h2>
+    <p class="note">Optional screening criteria. Tick only the criteria you want to apply; by default this uses Fuel Moisture, light wind and RH recovery. Temperature and FBI can be switched on if useful.</p>
+    <div class="controls" id="idealControls"></div>
+    <div id="idealWindowSummary" class="grid cards" style="margin-top:10px"></div>
+    <p class="note" style="margin-top:10px">Potential windows are shown directly beneath the Fire Weather Concurrence timeline above for side-by-side review.</p>
+    <div class="tableWrap" style="margin-top:10px"><table id="idealWindows"></table></div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab" data-preset="Default">Default</button>
+      <button class="tab" data-preset="FBI">FBI</button>
+      <button class="tab" data-preset="FireBehaviour">Fire behaviour</button>
+      <button class="tab" data-preset="Weather">Weather</button>
+      <button class="tab" data-preset="All">All parameters</button>
+    </div>
+    <div class="paramBar" id="paramToggles"></div>
+    <div class="paramBar">
+      <button id="allOn" type="button">All on</button>
+      <button id="allOff" type="button">All off</button>
+      <label><input id="normalise" type="checkbox"> Normalise selected lines</label>
+    </div>
+    <div class="chartWrap"><canvas id="chart" width="1160" height="420"></canvas><div id="tooltip" class="tooltip"></div></div>
+    <div id="legend" class="legend"></div>
+    <p class="chartNote">Hover over the graph for exact hourly values. Background colour shows the Fire Weather Concurrence class for each hour.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Daily fire-weather summary</h2>
+    <div class="tableWrap"><table id="daily"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Hourly data</h2>
+    <div class="tableWrap"><table id="hourly"></table></div>
+  </section>
+</div>
+<div id="timelineTip" class="timelineTip"></div>
+
+<div id="aboutOverlay" class="aboutOverlay" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="aboutBox">
+    <button id="aboutClose" class="aboutClose" type="button">Close</button>
+    <h2 id="aboutTitle">Bushfire Weather Briefing Dashboard</h2>
+    <p>Operational decision support for bushfire weather planning.</p>
+    <div class="aboutMeta">
+      <b>Dashboard version</b><span>2.5.6</span>
+      <b>Developed by</b><span>Jamie Carter</span>
+      <b>Organisation</b><span>Forestry Corporation</span>
+      <b>Calculator link</b><span>Fire Behaviour Mobile – Forest v1.5.1 · shares the uploaded forecast automatically</span>
+      <b>Calculator file</b><span><code>Fire_Behaviour_Mobile_Forest_v1_5_1.html</code></span>
+      <b>Copyright</b><span>© 2026 Jamie Carter, Forestry Corporation</span>
+    </div>
+    <h3>Release notes</h3>
+    <ul>
+      <li><b>v2.5.7</b> — Added clickable Google Maps link for forecast coordinates; improved A3 graph export with thicker lines, bolder axes/labels and an operational title block.</li>
+      <li><b>v2.5.6</b> — Updated Forest calculator button to open <code>Fire_Behaviour_Mobile_Forest_v1_5_1.html</code> using a same-folder relative link; added About / release notes panel.</li>
+      <li><b>v2.5.5</b> — Added Forestry Corporation logo and developer attribution.</li>
+      <li><b>v2.5.4</b> — Added briefing notes download.</li>
+      <li><b>v2.5.3</b> — Combined operational timelines for side-by-side assessment.</li>
+      <li><b>v2.5.2</b> — Added A3 graph PNG export.</li>
+      <li><b>v2.5.1</b> — Added welcome workflow and Forest Fire Behaviour Calculator button.</li>
+      <li><b>v2.4</b> — Added Potential Back Burn Windows naming, hover details and wind variability.</li>
+      <li><b>v2.2</b> — Added wind change detection and automatic briefing notes.</li>
+    </ul>
+    <p class="small">Keep this dashboard file and <code>Fire_Behaviour_Mobile_Forest_v1_5_1.html</code> in the same folder, for example <code>Documents\Fire Behaviour Tools</code>.</p>
+  </div>
+</div>
+
+<script>
+let rows=[], daily=[], rawHeaders=[], metadata={}, fmWindows=[], idealWindows=[], windChanges=[];
+const palette=['#38bdf8','#f59e0b','#22c55e','#ef4444','#a78bfa','#f472b6','#14b8a6','#eab308','#fb7185','#60a5fa','#84cc16','#f97316'];
+const paramDefs=[
+  {key:'fbi', label:'FBI', unit:'', preset:['FBI','FireBehaviour','All']},
+  {key:'flame', label:'Flame height', unit:'m', preset:['FireBehaviour','All']},
+  {key:'temp', label:'Temp', unit:'°C', preset:['Weather','All']},
+  {key:'rh', label:'RH', unit:'%', preset:['Weather','All']},
+  {key:'wind', label:'Wind speed', unit:'km/h', preset:['Weather','All']},
+  {key:'gust', label:'Wind gust', unit:'km/h', preset:['Weather','All']},
+  {key:'df', label:'Drought factor', unit:'', preset:['All']},
+  {key:'precip', label:'Daily precip 50%', unit:'mm', preset:['All']},
+  {key:'fm', label:'Fuel moisture', unit:'%', preset:['FireBehaviour','All']}
+];
+const triggerDefs=[
+  {id:'temp', label:'Temperature', rowKey:'temp', op:'>=', defaultThreshold:30, unit:'°C', defaultUse:true},
+  {id:'rh', label:'Relative humidity', rowKey:'rh', op:'<=', defaultThreshold:30, unit:'%', defaultUse:true},
+  {id:'wind', label:'Wind speed', rowKey:'wind', op:'>=', defaultThreshold:25, unit:'km/h', defaultUse:true},
+  {id:'gust', label:'Wind gust', rowKey:'gust', op:'>=', defaultThreshold:40, unit:'km/h', defaultUse:false},
+  {id:'fm', label:'Fuel moisture', rowKey:'fm', op:'<=', defaultThreshold:8, unit:'%', defaultUse:true},
+  {id:'df', label:'Drought factor', rowKey:'df', op:'>=', defaultThreshold:8, unit:'', defaultUse:false},
+  {id:'fbi', label:'FBI', rowKey:'fbi', op:'>=', defaultThreshold:24, unit:'', defaultUse:false}
+];
+const idealDefs=[
+  {id:'fm', label:'Fuel moisture', rowKey:'fm', op:'between', defaultUse:true, minDefault:10, maxDefault:20, unit:'%'},
+  {id:'wind', label:'Wind speed', rowKey:'wind', op:'<=', defaultUse:true, thresholdDefault:15, unit:'km/h'},
+  {id:'rh', label:'Relative humidity', rowKey:'rh', op:'>=', defaultUse:true, thresholdDefault:45, unit:'%'},
+  {id:'temp', label:'Temperature', rowKey:'temp', op:'<=', defaultUse:false, thresholdDefault:25, unit:'°C'},
+  {id:'fbi', label:'FBI', rowKey:'fbi', op:'<=', defaultUse:false, thresholdDefault:12, unit:''}
+];
+const $=id=>document.getElementById(id);
+const num=v=>{ if(v===undefined||v===null) return NaN; const s=String(v).replace(/^\uFEFF/,'').trim(); if(s===''||s==='-') return NaN; return Number(s); };
+const fmt=n=>Number.isFinite(n)?(Math.round(n*10)/10).toString():'-';
+function parseCSV(text){const out=[];let row=[],cur='',q=false;text=text.replace(/^\uFEFF/,'');for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(c==='"'&&q&&n==='"'){cur+='"';i++;}else if(c==='"'){q=!q;}else if(c===','&&!q){row.push(cur);cur='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(cur);if(row.some(x=>x.trim()!==''))out.push(row);row=[];cur='';}else cur+=c;}if(cur||row.length){row.push(cur);out.push(row);}return out;}
+function field(obj,name){return obj[name]??obj['\uFEFF'+name]??'';}
+function normName(s){return String(s||'').replace(/^\uFEFF/,'').toLowerCase().replace(/[^a-z0-9]+/g,'');}
+function windDirToDeg(v){const n=num(v); if(Number.isFinite(n)) return n; const s=String(v||'').trim().toUpperCase(); const map={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5}; return map[s]??NaN;}
+function windDirLabel(d){if(!Number.isFinite(d))return '-'; const dirs=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW']; return dirs[Math.round((((d%360)+360)%360)/22.5)%16]+' ('+fmt(d)+'°)';}
+function dirDiff(a,b){if(!Number.isFinite(a)||!Number.isFinite(b))return NaN; const d=Math.abs((((a-b)%360)+540)%360-180); return d;}
+function dayNameFromDate(dateStr){const parts=String(dateStr||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(parts){const d=new Date(Number(parts[3]),Number(parts[2])-1,Number(parts[1])); if(!isNaN(d))return d.toLocaleDateString(undefined,{weekday:'long'});} const d=new Date(dateStr); return isNaN(d)?'Window':d.toLocaleDateString(undefined,{weekday:'long'});}
+function hourNum(t){const m=String(t||'').match(/(\d{1,2})/); return m?Number(m[1]):NaN;}
+function partOfDay(t){const h=hourNum(t); if(!Number.isFinite(h))return ''; if(h<6)return 'Overnight'; if(h<12)return 'Morning'; if(h<18)return 'Afternoon'; return 'Evening';}
+function windVariabilityLabel(speedRange,dirRange){const s=Number.isFinite(speedRange)?speedRange:0,d=Number.isFinite(dirRange)?dirRange:0; if(s<=8&&d<=45)return 'Low'; if(s<=18&&d<=90)return 'Moderate'; return 'High';}
+function dirRange(vals){const v=vals.filter(Number.isFinite); if(!v.length)return NaN; let best=360; for(const a of v){let maxd=0; for(const b of v)maxd=Math.max(maxd,dirDiff(a,b)); best=Math.min(best,maxd);} return best;}
+function findKey(obj, aliases){
+  const keys=Object.keys(obj); const wanted=aliases.map(normName);
+  for(const k of keys){ if(wanted.includes(normName(k))) return k; }
+  return null;
+}
+function findVal(obj, aliases){ const k=findKey(obj,aliases); return k?obj[k]:''; }
+function load(text){
+  const raw=parseCSV(text); const idx=raw.findIndex(r=>(r[0]||'').replace(/^\uFEFF/,'').trim()==='Local Date'); if(idx<0) throw new Error('Could not find the Local Date header row.');
+  metadata={}; raw.slice(0,idx).forEach(r=>{if(r.length>=2)metadata[(r[0]||'').replace(/^\uFEFF/,'').trim()]=r[1];});
+  const head=raw[idx].map(x=>(x||'').replace(/^\uFEFF/,'').trim()); rawHeaders=head;
+  const rawObjects=raw.slice(idx+1).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||'').trim()]))).filter(r=>field(r,'Local Date')&&field(r,'Local Time'));
+  const sample=rawObjects[0]||{};
+  const fmKey=findKey(sample,['Fuel Moisture','Fuel Moisture (%)','Fuel moisture','FM','Fuel moisture (%)','Fine Fuel Moisture','Fuel Moisture Content','Fuel moisture content']);
+  rows=rawObjects.map((rawObj,i)=>({
+      raw:rawObj, idx:i, date:field(rawObj,'Local Date'), time:field(rawObj,'Local Time'),
+      temp:num(findVal(rawObj,['Temp (C)','Temperature','Temp','Air Temperature'])),
+      rh:num(findVal(rawObj,['RH (%)','Relative Humidity','RH','Humidity'])),
+      windDir:windDirToDeg(findVal(rawObj,['Wind Dir','Wind Direction'])),
+      wind:num(findVal(rawObj,['Wind Speed (km/h)','Wind Speed','Wind km/h','Wind'])),
+      df:num(findVal(rawObj,['Drought Factor','DF'])),
+      gust:num(findVal(rawObj,['Wind Max in Hour(km/h)','Wind Max in Hour (km/h)','Wind Gust','Gust','Wind Max'])),
+      burn:num(findVal(rawObj,['Prescribed Burn'])),
+      precip:num(findVal(rawObj,['Daily Precip 50%','Daily Precip','Precipitation','Rainfall'])),
+      flame:num(findVal(rawObj,['Flame Height','Flame Height (m)'])),
+      fm:num(fmKey?rawObj[fmKey]:findVal(rawObj,['Fuel Moisture','Fuel Moisture (%)','Fuel moisture','FM','Fine Fuel Moisture','Fuel Moisture Content'])),
+      fbi:num(findVal(rawObj,['FBI','Fire Behaviour Index']))
+    }));
+  summarise(); renderAll(); renderFmDiagnostics(fmKey);
+}
+function controlsHTML(){
+  $('thresholdControls').innerHTML=triggerDefs.map(t=>`<div class="controlGroup"><h3>${t.label}</h3><div class="inline"><label>Use<br><input id="use_${t.id}" type="checkbox" ${t.defaultUse?'checked':''}></label><label>Trigger ${t.op} ${t.unit}<input id="thr_${t.id}" type="number" step="0.1" value="${t.defaultThreshold}"></label></div></div>`).join('');
+  triggerDefs.forEach(t=>['use_'+t.id,'thr_'+t.id].forEach(id=>$(id).addEventListener('input',refreshIfLoaded)));
+}
+function resetDefaults(){triggerDefs.forEach(t=>{$('use_'+t.id).checked=!!t.defaultUse;$('thr_'+t.id).value=t.defaultThreshold;});idealDefs.forEach(d=>{const u=$('ideal_use_'+d.id); if(u)u.checked=d.defaultUse; if(d.op==='between'){const lo=$('ideal_min_'+d.id), hi=$('ideal_max_'+d.id); if(lo)lo.value=d.minDefault; if(hi)hi.value=d.maxDefault;}else{const th=$('ideal_thr_'+d.id); if(th)th.value=d.thresholdDefault;}});refreshIfLoaded();}
+function getTriggerSettings(){return triggerDefs.map(t=>({...t, enabled:$('use_'+t.id)?.checked, threshold:num($('thr_'+t.id)?.value)}));}
+function triggerMet(r,t){const v=r[t.rowKey]; if(!t.enabled||!Number.isFinite(v)||!Number.isFinite(t.threshold))return false; return t.op==='>='?v>=t.threshold:v<=t.threshold;}
+function concurrence(r){const settings=getTriggerSettings(); const met=settings.filter(t=>triggerMet(r,t)); const count=met.length; let level='normal'; if(count>=3)level='critical'; else if(count===2)level='high'; else if(count===1)level='elevated'; return {score:count, count, level, met};}
+function levelLabel(level){return level==='normal'?'Normal':level==='elevated'?'Elevated':level==='high'?'High':'Critical';}
+function triggerText(c){return c.met.length?c.met.map(t=>`${t.label} ${t.op} ${fmt(t.threshold)}${t.unit}`).join('; '):'No triggers met';}
+function maxBy(arr,key){return arr.reduce((a,b)=>(!a||((b[key]??-Infinity)>(a[key]??-Infinity)))?b:a,null)||{};}
+function minBy(arr,key){return arr.reduce((a,b)=>(!a||((b[key]??Infinity)<(a[key]??Infinity)))?b:a,null)||{};}
+function finiteVals(rs,key){return rs.map(r=>r[key]).filter(Number.isFinite);}
+function minVal(rs,key){const v=finiteVals(rs,key);return v.length?Math.min(...v):NaN;}
+function maxVal(rs,key){const v=finiteVals(rs,key);return v.length?Math.max(...v):NaN;}
+function avgVal(rs,key){const v=finiteVals(rs,key);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN;}
+function summarise(){const groups={};rows.forEach(r=>{(groups[r.date]??=[]).push(r)});daily=Object.entries(groups).map(([date,rs])=>{const peak=maxBy(rs,'fbi'), maxC=rs.map(concurrence).reduce((a,b)=>b.score>a.score?b:a,{score:0,level:'normal',count:0,met:[]});return {date, peakRow:peak, maxFBI:peak.fbi, maxTemp:maxVal(rs,'temp'), minRH:minVal(rs,'rh'), maxWind:maxVal(rs,'wind'), maxGust:maxVal(rs,'gust'), minFM:minVal(rs,'fm'), maxFM:maxVal(rs,'fm'), avgFM:avgVal(rs,'fm'), precip:maxVal(rs,'precip'), con:maxC};});}
+
+function getFmWindowSettings(){return {min:num($('fmWinMin')?.value), max:num($('fmWinMax')?.value), hours:num($('fmWinHours')?.value)};}
+function computeFmWindows(){
+  const {min,max,hours}=getFmWindowSettings(); fmWindows=[]; rows.forEach(r=>{r.fmInRange=false; r.fmWindow=false; r.fmWindowObj=null;});
+  if(!Number.isFinite(min)||!Number.isFinite(max)||!Number.isFinite(hours)||!rows.length) return;
+  const minCount=Math.floor(hours)+1; // "more than 4 hours" means at least 5 hourly rows by default
+  let start=null;
+  function close(endExclusive){
+    if(start===null) return; const len=endExclusive-start;
+    for(let i=start;i<endExclusive;i++) rows[i].fmInRange=true;
+    if(len>=minCount){
+      const slice=rows.slice(start,endExclusive); slice.forEach(r=>r.fmWindow=true);
+      const win={startIdx:start,endIdx:endExclusive-1,start:rows[start],end:rows[endExclusive-1],hours:len,minFM:Math.min(...slice.map(r=>r.fm).filter(Number.isFinite)),maxFM:Math.max(...slice.map(r=>r.fm).filter(Number.isFinite)),minRH:minVal(slice,'rh'),maxWind:maxVal(slice,'wind'),maxTemp:maxVal(slice,'temp'),minFBI:minVal(slice,'fbi'),maxFBI:maxVal(slice,'fbi')}; slice.forEach(r=>r.fmWindowObj=win); fmWindows.push(win);
+    }
+    start=null;
+  }
+  rows.forEach((r,i)=>{const ok=Number.isFinite(r.fm)&&r.fm>=min&&r.fm<=max; if(ok&&start===null)start=i; if(!ok&&start!==null)close(i);});
+  close(rows.length);
+}
+
+function timelineTipHtml(type,r){
+  if(type==='concurrence'){
+    const c=concurrence(r);
+    const triggerList=c.met.length?c.met.map(t=>t.label).join(', '):'No active triggers';
+    return `<div><strong>${r.date} ${r.time}</strong></div><div class="muted">Fire Weather Concurrence</div><div class="row"><span>Class</span><strong>${levelLabel(c.level)}</strong></div><div class="row"><span>Trigger count</span><strong>${c.count}</strong></div><div class="muted" style="margin-top:5px">${htmlEscape(triggerList)}</div>`;
+  }
+  if(type==='fm'){
+    if(r.fmWindowObj){const w=r.fmWindowObj;return `<div><strong>Potential Back Burn Window</strong></div><div class="muted">${w.start.date} ${w.start.time} to ${w.end.date} ${w.end.time}</div><div class="row"><span>Duration</span><strong>${fmt(w.hours)} h</strong></div><div class="row"><span>Fuel moisture</span><strong>${fmt(w.minFM)}–${fmt(w.maxFM)}%</strong></div><div class="row"><span>Min RH</span><strong>${fmt(w.minRH)}%</strong></div><div class="row"><span>Max wind</span><strong>${fmt(w.maxWind)} km/h</strong></div><div class="row"><span>Max FBI</span><strong>${fmt(w.maxFBI)}</strong></div>`;}
+    return `<div><strong>${r.date} ${r.time}</strong></div><div class="row"><span>Fuel moisture</span><strong>${fmt(r.fm)}%</strong></div><div class="muted">${r.fmInRange?'FM is within selected range':'FM is outside selected range'}</div>`;
+  }
+  if(type==='ideal'){
+    if(r.idealWindowObj){const w=r.idealWindowObj;return `<div><strong>Potential Back Burn Window</strong></div><div class="muted">${htmlEscape(w.windowName||'Window')} · ${w.start.date} ${w.start.time} to ${w.end.date} ${w.end.time}</div><div class="row"><span>Duration</span><strong>${fmt(w.hours)} h</strong></div><div class="row"><span>Fuel moisture</span><strong>${fmt(w.minFM)}–${fmt(w.maxFM)}%</strong></div><div class="row"><span>Relative humidity</span><strong>${fmt(w.minRH)}–${fmt(w.maxRH)}%</strong></div><div class="row"><span>Temperature</span><strong>${fmt(w.minTemp)}–${fmt(w.maxTemp)} °C</strong></div><div class="row"><span>Wind speed</span><strong>${fmt(w.minWind)}–${fmt(w.maxWind)} km/h</strong></div><div class="row"><span>Wind variability</span><strong>${htmlEscape(w.windVariability)}</strong></div><div class="row"><span>Wind direction range</span><strong>${fmt(w.windDirRange)}°</strong></div><div class="row"><span>Maximum gust</span><strong>${fmt(w.maxGust)} km/h</strong></div><div class="row"><span>Max FBI</span><strong>${fmt(w.maxFBI)}</strong></div><div class="row"><span>Highest concurrence</span><strong>${levelLabel(w.maxConcurrence.level)} (${w.maxConcurrence.count})</strong></div>`;}
+    return `<div><strong>${r.date} ${r.time}</strong></div><div class="muted">Not an potential back burn window at this hour</div>`;
+  }
+  return '';
+}
+function showTimelineTip(ev,type,idx){const tip=$('timelineTip'),r=rows[idx]; if(!tip||!r)return; tip.innerHTML=timelineTipHtml(type,r); tip.style.display='block'; moveTimelineTip(ev);}
+function moveTimelineTip(ev){const tip=$('timelineTip'); if(!tip||tip.style.display==='none')return; const pad=14; let left=ev.clientX+pad, top=ev.clientY+pad; const tw=tip.offsetWidth, th=tip.offsetHeight; if(left+tw>window.innerWidth-8)left=ev.clientX-tw-pad; if(top+th>window.innerHeight-8)top=ev.clientY-th-pad; tip.style.left=Math.max(8,left)+'px'; tip.style.top=Math.max(8,top)+'px';}
+function hideTimelineTip(){const tip=$('timelineTip'); if(tip)tip.style.display='none';}
+function attachTimelineHover(containerId,type){const el=$(containerId); if(!el)return; el.querySelectorAll('[data-i]').forEach(seg=>{seg.addEventListener('mouseenter',ev=>showTimelineTip(ev,type,Number(seg.dataset.i)));seg.addEventListener('mousemove',moveTimelineTip);seg.addEventListener('mouseleave',hideTimelineTip);});}
+
+function renderFmWindows(){
+  computeFmWindows(); const {min,max,hours}=getFmWindowSettings();
+  const totalHours=fmWindows.reduce((a,w)=>a+w.hours,0); const longest=fmWindows.reduce((a,w)=>w.hours>(a?.hours||0)?w:a,null);
+  $('fmWindowSummary').innerHTML=`<div class="card"><h3>FM window rule</h3><div class="big">${fmt(min)}–${fmt(max)}%</div><div class="small">More than ${fmt(hours)} hours</div></div><div class="card"><h3>Windows found</h3><div class="big">${fmWindows.length}</div><div class="small">${totalHours} forecast hours flagged</div></div><div class="card"><h3>Longest window</h3><div class="big">${longest?longest.hours:0} h</div><div class="small">${longest?longest.start.date+' '+longest.start.time+' to '+longest.end.date+' '+longest.end.time:'-'}</div></div>`;
+  $('fmTimeline').innerHTML=rows.map((r,i)=>`<div class="fmseg ${r.fmWindow?'inWindow':(r.fmInRange?'inRange':'')}" data-i="${i}"></div>`).join(''); attachTimelineHover('fmTimeline','fm');
+  $('fmTimelineLabels').innerHTML=rows.length?`<span>${rows[0].date} ${rows[0].time}</span><span>${rows[rows.length-1].date} ${rows[rows.length-1].time}</span>`:'';
+  $('fmWindows').innerHTML='<thead><tr><th>Start</th><th>Start FM (%)</th><th>End</th><th>End FM (%)</th><th>Duration</th><th>Min FM (%)</th><th>Max FM (%)</th></tr></thead><tbody>'+ (fmWindows.length?fmWindows.map(w=>`<tr><td>${w.start.date} ${w.start.time}</td><td>${fmt(w.start.fm)}</td><td>${w.end.date} ${w.end.time}</td><td>${fmt(w.end.fm)}</td><td>${w.hours} h</td><td>${fmt(w.minFM)}</td><td>${fmt(w.maxFM)}</td></tr>`).join(''):`<tr><td colspan="7" style="text-align:left">No fuel moisture windows meet the current settings.</td></tr>`) + '</tbody>';
+}
+
+
+function idealControlsHTML(){
+  const box=$('idealControls'); if(!box) return;
+  box.innerHTML=idealDefs.map(d=>{
+    if(d.op==='between') return `<div class="controlGroup"><h3>${d.label}</h3><div class="inline"><label>Use<br><input id="ideal_use_${d.id}" type="checkbox" ${d.defaultUse?'checked':''}></label><label>Min ${d.unit}<input id="ideal_min_${d.id}" type="number" step="0.1" value="${d.minDefault}"></label><label>Max ${d.unit}<input id="ideal_max_${d.id}" type="number" step="0.1" value="${d.maxDefault}"></label></div></div>`;
+    return `<div class="controlGroup"><h3>${d.label}</h3><div class="inline"><label>Use<br><input id="ideal_use_${d.id}" type="checkbox" ${d.defaultUse?'checked':''}></label><label>Required ${d.op} ${d.unit}<input id="ideal_thr_${d.id}" type="number" step="0.1" value="${d.thresholdDefault}"></label></div></div>`;
+  }).join('')+`<div class="controlGroup"><h3>Minimum duration</h3><label>Hours greater than<input id="idealHours" type="number" step="0.5" value="2"></label></div>`;
+  idealDefs.forEach(d=>{
+    ['ideal_use_'+d.id,'ideal_min_'+d.id,'ideal_max_'+d.id,'ideal_thr_'+d.id].forEach(id=>{const el=$(id); if(el)el.addEventListener('input',refreshIfLoaded);});
+  });
+  $('idealHours').addEventListener('input',refreshIfLoaded);
+}
+function getIdealSettings(){return {hours:num($('idealHours')?.value), defs:idealDefs.map(d=>({ ...d, enabled:$('ideal_use_'+d.id)?.checked, min:num($('ideal_min_'+d.id)?.value), max:num($('ideal_max_'+d.id)?.value), threshold:num($('ideal_thr_'+d.id)?.value)}))};}
+function idealMet(r,d){if(!d.enabled) return true; const v=r[d.rowKey]; if(!Number.isFinite(v)) return false; if(d.op==='between') return Number.isFinite(d.min)&&Number.isFinite(d.max)&&v>=d.min&&v<=d.max; return Number.isFinite(d.threshold)&&(d.op==='>='?v>=d.threshold:v<=d.threshold);}
+function idealRuleText(){const s=getIdealSettings(); const parts=s.defs.filter(d=>d.enabled).map(d=>d.op==='between'?`${d.label} ${fmt(d.min)}–${fmt(d.max)}${d.unit}`:`${d.label} ${d.op} ${fmt(d.threshold)}${d.unit}`); return parts.length?parts.join('; '):'No criteria selected';}
+function computeIdealWindows(){
+  idealWindows=[]; rows.forEach(r=>{r.idealWindow=false; r.idealWindowObj=null;});
+  const s=getIdealSettings(); if(!rows.length||!Number.isFinite(s.hours)) return; const enabled=s.defs.filter(d=>d.enabled); if(!enabled.length) return;
+  const minCount=Math.floor(s.hours)+1; let start=null;
+  function close(endExclusive){ if(start===null)return; const len=endExclusive-start; if(len>=minCount){const slice=rows.slice(start,endExclusive); const minWind=minVal(slice,'wind'), maxWind=maxVal(slice,'wind'); const minDir=dirRange(slice.map(r=>r.windDir)); const maxConc=slice.map(concurrence).reduce((a,b)=>b.count>a.count?b:a,{count:0,level:'normal',met:[]}); const win={startIdx:start,endIdx:endExclusive-1,start:rows[start],end:rows[endExclusive-1],hours:len,minFM:minVal(slice,'fm'),maxFM:maxVal(slice,'fm'),minRH:minVal(slice,'rh'),maxRH:maxVal(slice,'rh'),minTemp:minVal(slice,'temp'),maxTemp:maxVal(slice,'temp'),minWind,maxWind,maxGust:maxVal(slice,'gust'),windSpeedRange:Number.isFinite(minWind)&&Number.isFinite(maxWind)?maxWind-minWind:NaN,windDirRange:minDir,windVariability:windVariabilityLabel(Number.isFinite(minWind)&&Number.isFinite(maxWind)?maxWind-minWind:NaN,minDir),minFBI:minVal(slice,'fbi'),maxFBI:maxVal(slice,'fbi'),maxConcurrence:maxConc,windowName:null,rule:idealRuleText()}; slice.forEach(r=>{r.idealWindow=true;r.idealWindowObj=win;}); idealWindows.push(win);} start=null; }
+  rows.forEach((r,i)=>{const ok=enabled.every(d=>idealMet(r,d)); if(ok&&start===null)start=i; if(!ok&&start!==null)close(i);}); close(rows.length);
+  const dayCounts={}; idealWindows.forEach(w=>{const base=(dayNameFromDate(w.start.date)+' '+partOfDay(w.start.time)).trim(); dayCounts[base]=(dayCounts[base]||0)+1; w._baseName=base;}); const seen={}; idealWindows.forEach(w=>{seen[w._baseName]=(seen[w._baseName]||0)+1; w.windowName=dayCounts[w._baseName]>1?`${w._baseName} Window ${seen[w._baseName]}`:w._baseName;});
+}
+function renderIdealWindows(){
+  computeIdealWindows(); const totalHours=idealWindows.reduce((a,w)=>a+w.hours,0); const longest=idealWindows.reduce((a,w)=>w.hours>(a?.hours||0)?w:a,null);
+  if(!$('idealWindowSummary')) return;
+  $('idealWindowSummary').innerHTML=`<div class="card"><h3>Potential back burn rule</h3><div class="big">${idealWindows.length}</div><div class="small">${idealRuleText()}</div></div><div class="card"><h3>Hours flagged</h3><div class="big">${totalHours}</div><div class="small">Forecast hours meeting selected criteria</div></div><div class="card"><h3>Longest potential window</h3><div class="big">${longest?longest.hours:0} h</div><div class="small">${longest?longest.start.date+' '+longest.start.time+' to '+longest.end.date+' '+longest.end.time:'-'}</div></div>`;
+  $('idealTimeline').innerHTML=rows.map((r,i)=>`<div class="fmseg ${r.idealWindow?'ideal':''}" data-i="${i}"></div>`).join(''); attachTimelineHover('idealTimeline','ideal');
+  $('idealTimelineLabels').innerHTML=rows.length?`<span>${rows[0].date} ${rows[0].time}</span><span>${rows[rows.length-1].date} ${rows[rows.length-1].time}</span>`:'';
+  $('idealWindows').innerHTML='<thead><tr><th>Window</th><th>Start</th><th>End</th><th>Duration</th><th>FM range (%)</th><th>RH range (%)</th><th>Temp range (°C)</th><th>Wind range (km/h)</th><th>Wind variability</th><th>Direction range</th><th>Max gust</th><th>FBI range</th><th>Highest concurrence</th><th>Criteria used</th></tr></thead><tbody>'+ (idealWindows.length?idealWindows.map(w=>`<tr><td>${htmlEscape(w.windowName||'Window')}</td><td>${w.start.date} ${w.start.time}</td><td>${w.end.date} ${w.end.time}</td><td>${w.hours} h</td><td>${fmt(w.minFM)}–${fmt(w.maxFM)}</td><td>${fmt(w.minRH)}–${fmt(w.maxRH)}</td><td>${fmt(w.minTemp)}–${fmt(w.maxTemp)}</td><td>${fmt(w.minWind)}–${fmt(w.maxWind)}</td><td>${htmlEscape(w.windVariability)}</td><td>${fmt(w.windDirRange)}°</td><td>${fmt(w.maxGust)}</td><td>${fmt(w.minFBI)}–${fmt(w.maxFBI)}</td><td>${levelLabel(w.maxConcurrence.level)} (${w.maxConcurrence.count})</td><td style="text-align:left">${htmlEscape(w.rule)}</td></tr>`).join(''):`<tr><td colspan="14" style="text-align:left">No potential back burn windows meet the current settings.</td></tr>`) + '</tbody>';
+}
+
+
+function getWindSettings(){return {dir:num($('windDirThreshold')?.value), speed:num($('windSpeedThreshold')?.value), lookback:Math.max(1, Math.round(num($('windLookback')?.value)||1))};}
+function computeWindChanges(){
+  windChanges=[]; rows.forEach(r=>r.windChange=null);
+  const s=getWindSettings();
+  rows.forEach((r,i)=>{
+    const prev=rows[i-s.lookback]; if(!prev) return;
+    const d=dirDiff(r.windDir, prev.windDir); const speedDelta=(Number.isFinite(r.wind)&&Number.isFinite(prev.wind))?r.wind-prev.wind:NaN;
+    const dirHit=Number.isFinite(d)&&Number.isFinite(s.dir)&&d>=s.dir;
+    const speedHit=Number.isFinite(speedDelta)&&Number.isFinite(s.speed)&&speedDelta>=s.speed;
+    if(dirHit||speedHit){
+      const ch={idx:i,row:r,prev,dirDiff:d,speedDelta,dirHit,speedHit,summary:[dirHit?`direction shift ${fmt(d)}°`:null,speedHit?`wind speed +${fmt(speedDelta)} km/h`:null].filter(Boolean).join('; ')};
+      r.windChange=ch; windChanges.push(ch);
+    }
+  });
+}
+function renderWindChanges(){
+  const score=c=>(Number.isFinite(c?.dirDiff)?c.dirDiff:0)+(Number.isFinite(c?.speedDelta)?Math.max(0,c.speedDelta):0);
+  const strongest=windChanges.reduce((a,b)=>!a||score(b)>score(a)?b:a,null);
+  const speedOnly=windChanges.filter(c=>c.speedHit).length, dirOnly=windChanges.filter(c=>c.dirHit).length;
+  const dirVals=windChanges.map(c=>c.dirDiff).filter(Number.isFinite);
+  const speedVals=windChanges.map(c=>c.speedDelta).filter(Number.isFinite);
+  const maxDir=dirVals.length?Math.max(...dirVals):NaN;
+  const maxSpeed=speedVals.length?Math.max(...speedVals):NaN;
+  $('windChangeSummary').innerHTML=`<div class="card"><h3>Wind changes found</h3><div class="big">${windChanges.length}</div><div class="small">${dirOnly} direction shifts · ${speedOnly} speed increases</div></div><div class="card"><h3>Largest direction shift</h3><div class="big">${fmt(maxDir)}°</div><div class="small">Threshold ${fmt(getWindSettings().dir)}°</div></div><div class="card"><h3>Largest speed increase</h3><div class="big">${fmt(maxSpeed)} km/h</div><div class="small">Threshold +${fmt(getWindSettings().speed)} km/h</div></div>`;
+  $('windChanges').innerHTML='<thead><tr><th>Time</th><th>Previous</th><th>Direction change</th><th>Speed change</th><th>New wind</th><th>Flag</th></tr></thead><tbody>'+ (windChanges.length?windChanges.map(c=>`<tr><td>${c.row.date} ${c.row.time}</td><td>${c.prev.date} ${c.prev.time}</td><td>${windDirLabel(c.prev.windDir)} → ${windDirLabel(c.row.windDir)}<br>${fmt(c.dirDiff)}°</td><td>${fmt(c.prev.wind)} → ${fmt(c.row.wind)} km/h<br>${Number.isFinite(c.speedDelta)&&c.speedDelta>=0?'+':''}${fmt(c.speedDelta)} km/h</td><td>${windDirLabel(c.row.windDir)} at ${fmt(c.row.wind)} km/h</td><td style="text-align:left"><span class="badge ${c.speedHit&&c.dirHit?'critical':'high'}">${htmlEscape(c.summary)}</span></td></tr>`).join(''):`<tr><td colspan="6" style="text-align:left">No wind changes meet the current settings.</td></tr>`) + '</tbody>';
+}
+function segmentsWhere(pred){const segs=[]; let st=null; rows.forEach((r,i)=>{if(pred(r,i)){if(st===null)st=i;}else if(st!==null){segs.push({start:rows[st],end:rows[i-1],hours:i-st,startIdx:st,endIdx:i-1});st=null;}}); if(st!==null)segs.push({start:rows[st],end:rows[rows.length-1],hours:rows.length-st,startIdx:st,endIdx:rows.length-1}); return segs;}
+function periodText(seg){return `${seg.start.date} ${seg.start.time} to ${seg.end.date} ${seg.end.time} (${seg.hours} h)`;}
+function renderBriefingNotes(){
+  const el=$('briefingNotes'); if(!el) return;
+  if(!rows.length){el.value='Upload a BoM point forecast CSV to generate briefing notes.'; return;}
+  const peak=maxBy(rows,'fbi'), maxWind=maxBy(rows,'wind'), gusty=maxBy(rows,'gust'), dry=minBy(rows,'rh'), lowFM=minBy(rows,'fm');
+  const worst=rows.map(r=>({r,c:concurrence(r)})).reduce((a,b)=>b.c.count>a.c.count?b:a,{r:null,c:{count:0,level:'normal',met:[]}});
+  const critSegs=segmentsWhere(r=>concurrence(r).count>=3);
+  const highSegs=segmentsWhere(r=>concurrence(r).count>=2);
+  const longestIdeal=idealWindows.reduce((a,b)=>b.hours>(a?.hours||0)?b:a,null);
+  const firstWind=windChanges[0], strongestWind=windChanges.reduce((a,b)=>(Math.max(0,b.speedDelta||0)+(b.dirDiff||0)/10)>(Math.max(0,a?.speedDelta||0)+(a?.dirDiff||0)/10)?b:a,null);
+  const lines=[];
+  lines.push(`Bushfire Weather Briefing Notes`);
+  lines.push(`Forecast period: ${rows[0].date} ${rows[0].time} to ${rows[rows.length-1].date} ${rows[rows.length-1].time}.`);
+  if(peak&&Number.isFinite(peak.fbi)) lines.push(`Peak FBI: ${fmt(peak.fbi)} on ${peak.date} at ${peak.time}.`);
+  if(dry&&Number.isFinite(dry.rh)) lines.push(`Lowest RH: ${fmt(dry.rh)}% on ${dry.date} at ${dry.time}.`);
+  if(maxWind&&Number.isFinite(maxWind.wind)) lines.push(`Maximum wind speed: ${fmt(maxWind.wind)} km/h on ${maxWind.date} at ${maxWind.time}.`);
+  if(gusty&&Number.isFinite(gusty.gust)) lines.push(`Maximum wind gust: ${fmt(gusty.gust)} km/h on ${gusty.date} at ${gusty.time}.`);
+  if(lowFM&&Number.isFinite(lowFM.fm)) lines.push(`Lowest fuel moisture: ${fmt(lowFM.fm)}% on ${lowFM.date} at ${lowFM.time}.`);
+  lines.push(`Worst Fire Weather Concurrence: ${levelLabel(worst.c.level)} (${worst.c.count} triggers)${worst.r?' on '+worst.r.date+' at '+worst.r.time:''}.`);
+  if(critSegs.length) lines.push(`Critical concurrence periods: ${critSegs.slice(0,3).map(periodText).join('; ')}${critSegs.length>3?' plus '+(critSegs.length-3)+' more.':'.'}`);
+  else if(highSegs.length) lines.push(`High concurrence periods: ${highSegs.slice(0,3).map(periodText).join('; ')}${highSegs.length>3?' plus '+(highSegs.length-3)+' more.':'.'}`);
+  else lines.push(`No high or critical concurrence periods identified using the current thresholds.`);
+  if(idealWindows.length) lines.push(`Potential Back Burn Windows: ${idealWindows.length} found; longest ${longestIdeal.hours} h from ${longestIdeal.start.date} ${longestIdeal.start.time} to ${longestIdeal.end.date} ${longestIdeal.end.time}.`);
+  if(windChanges.length){ lines.push(`Wind change flags: ${windChanges.length} forecast hours. First flag at ${firstWind.row.date} ${firstWind.row.time} (${firstWind.summary}).`); if(strongestWind) lines.push(`Most notable wind change: ${strongestWind.row.date} ${strongestWind.row.time} — ${strongestWind.summary}; wind ${windDirLabel(strongestWind.prev.windDir)} ${fmt(strongestWind.prev.wind)} km/h to ${windDirLabel(strongestWind.row.windDir)} ${fmt(strongestWind.row.wind)} km/h.`); }
+  else lines.push(`No wind changes meet the current settings.`);
+  el.value=lines.join('\n');
+}
+
+
+function operationalHeadlineData(){
+  if(!rows.length) return null;
+  const peak=maxBy(rows,'fbi'), hot=maxBy(rows,'temp'), dry=minBy(rows,'rh'),
+        windy=maxBy(rows,'wind'), gusty=maxBy(rows,'gust'), lowFM=minBy(rows,'fm');
+  const worst=rows.map(r=>({r,c:concurrence(r)}))
+    .reduce((a,b)=>b.c.score>a.c.score?b:a,{r:{},c:{score:0,level:'normal',count:0,met:[]}});
+  const firstWind=windChanges.length?windChanges[0]:null;
+  const longest=idealWindows.length?idealWindows.reduce((a,b)=>b.hours>a.hours?b:a,idealWindows[0]):null;
+  return {peak,hot,dry,windy,gusty,lowFM,worst,firstWind,longest};
+}
+function renderOperationalSummary(){
+  const grid=$('operationalSummaryGrid'), risk=$('operationalSummaryRisk');
+  if(!grid||!risk) return;
+  if(!rows.length){
+    grid.innerHTML='<div class="operationalMetric"><div class="label">Status</div><div class="value">No forecast loaded</div><div class="detail">Upload a BoM point forecast CSV.</div></div>';
+    risk.className='badge normal'; risk.textContent='Awaiting forecast'; return;
+  }
+  const d=operationalHeadlineData();
+  risk.className='badge '+d.worst.c.level;
+  risk.textContent=levelLabel(d.worst.c.level);
+  const windChange=d.firstWind
+    ? `${d.firstWind.row.date} ${d.firstWind.row.time}`
+    : 'No flagged change';
+  const burnWindow=d.longest
+    ? `${d.longest.start.date} ${d.longest.start.time}–${d.longest.end.date} ${d.longest.end.time}`
+    : 'No window found';
+  grid.innerHTML=`
+    <div class="operationalMetric"><div class="label">Maximum FBI</div><div class="value">${fmt(d.peak.fbi)}</div><div class="detail">${d.peak.date||'-'} ${d.peak.time||''}</div></div>
+    <div class="operationalMetric"><div class="label">Maximum temperature</div><div class="value">${fmt(d.hot.temp)} °C</div><div class="detail">${d.hot.date||'-'} ${d.hot.time||''}</div></div>
+    <div class="operationalMetric"><div class="label">Minimum RH</div><div class="value">${fmt(d.dry.rh)}%</div><div class="detail">${d.dry.date||'-'} ${d.dry.time||''}</div></div>
+    <div class="operationalMetric"><div class="label">Maximum wind</div><div class="value">${fmt(d.windy.wind)} km/h</div><div class="detail">Maximum gust ${fmt(d.gusty.gust)} km/h</div></div>
+    <div class="operationalMetric"><div class="label">Wind change</div><div class="value">${windChange}</div><div class="detail">${d.firstWind?htmlEscape(d.firstWind.summary):'Current thresholds not met'}</div></div>
+    <div class="operationalMetric"><div class="label">Potential back burn window</div><div class="value">${d.longest?`${d.longest.hours} h`:'None'}</div><div class="detail">${burnWindow}</div></div>
+  `;
+}
+function buildOperationalBrief(){
+  if(!rows.length) return 'Upload a BoM point forecast CSV to generate an operational brief.';
+  const d=operationalHeadlineData(), loc=getLatLon();
+  const parts=[];
+  if(loc) parts.push(`Forecast location ${loc.lat.toFixed(3)}, ${loc.lon.toFixed(3)}.`);
+  parts.push(`Maximum temperature ${fmt(d.hot.temp)}°C and minimum relative humidity ${fmt(d.dry.rh)}% are forecast.`);
+  parts.push(`Maximum wind speed is ${fmt(d.windy.wind)} km/h with gusts to ${fmt(d.gusty.gust)} km/h.`);
+  parts.push(`Maximum FBI is ${fmt(d.peak.fbi)} at ${d.peak.date||''} ${d.peak.time||''}.`);
+  parts.push(`Highest fire-weather concurrence is ${levelLabel(d.worst.c.level)} with ${d.worst.c.count} enabled trigger${d.worst.c.count===1?'':'s'} at ${d.worst.r.date||''} ${d.worst.r.time||''}.`);
+  if(d.firstWind) parts.push(`A wind-change flag first occurs at ${d.firstWind.row.date} ${d.firstWind.row.time}: ${d.firstWind.summary}.`);
+  else parts.push(`No wind changes meet the current detection thresholds.`);
+  if(d.longest) parts.push(`The longest potential back burn window is ${d.longest.hours} hours from ${d.longest.start.date} ${d.longest.start.time} to ${d.longest.end.date} ${d.longest.end.time}.`);
+  else parts.push(`No potential back burn window meets the current criteria.`);
+  return parts.join(' ');
+}
+function renderOperationalBrief(){
+  const el=$('operationalBrief'); if(el) el.value=buildOperationalBrief();
+}
+function safeFileStamp(){
+  const now=new Date();
+  return `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+}
+function downloadText(filename,text){
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function buildWeatherPackage(){
+  const d=operationalHeadlineData();
+  return {
+    ffos:{suite:'Forestry Fire Operations Suite',module:'Weather Dashboard',moduleVersion:'3.4.1',schemaVersion:'1.0'},
+    generatedAt:new Date().toISOString(),
+    metadata,
+    summary:d?{
+      maximumFBI:d.peak.fbi, maximumFBIDate:d.peak.date, maximumFBITime:d.peak.time,
+      maximumTemperature:d.hot.temp, minimumRH:d.dry.rh,
+      maximumWind:d.windy.wind, maximumGust:d.gusty.gust,
+      minimumFuelMoisture:d.lowFM.fm,
+      concurrence:{level:d.worst.c.level,label:levelLabel(d.worst.c.level),count:d.worst.c.count,date:d.worst.r.date,time:d.worst.r.time},
+      firstWindChange:d.firstWind?{date:d.firstWind.row.date,time:d.firstWind.row.time,summary:d.firstWind.summary}:null,
+      longestPotentialBackBurnWindow:d.longest?{
+        startDate:d.longest.start.date,startTime:d.longest.start.time,
+        endDate:d.longest.end.date,endTime:d.longest.end.time,hours:d.longest.hours,
+        minFuelMoisture:d.longest.minFM,maxFuelMoisture:d.longest.maxFM,
+        minRH:d.longest.minRH,maxRH:d.longest.maxRH,
+        minWind:d.longest.minWind,maxWind:d.longest.maxWind,maxFBI:d.longest.maxFBI
+      }:null
+    }:null,
+    operationalBrief:buildOperationalBrief(),
+    briefingNotes:$('briefingNotes')?.value||'',
+    windChanges:windChanges.map(c=>({
+      date:c.row.date,time:c.row.time,previousDate:c.prev.date,previousTime:c.prev.time,
+      directionDifference:c.dirDiff,speedDelta:c.speedDelta,summary:c.summary
+    })),
+    potentialBackBurnWindows:idealWindows.map(w=>({
+      name:w.windowName||'Window',startDate:w.start.date,startTime:w.start.time,
+      endDate:w.end.date,endTime:w.end.time,hours:w.hours,
+      minFuelMoisture:w.minFM,maxFuelMoisture:w.maxFM,minRH:w.minRH,maxRH:w.maxRH,
+      minTemperature:w.minTemp,maxTemperature:w.maxTemp,minWind:w.minWind,maxWind:w.maxWind,
+      maxGust:w.maxGust,minFBI:w.minFBI,maxFBI:w.maxFBI,criteria:w.rule
+    })),
+    timelines:{
+      labels:rows.map(r=>({date:r.date,time:r.time})),
+      concurrence:rows.map(r=>{
+        const c=concurrence(r);
+        return {date:r.date,time:r.time,level:c.level,count:c.count,met:c.met||[]};
+      }),
+      backBurn:rows.map((r,i)=>{
+        const inWindow=idealWindows.some(w=>{
+          const start=rows.indexOf(w.start), end=rows.indexOf(w.end);
+          return i>=start && i<=end;
+        });
+        return {
+          date:r.date,time:r.time,
+          suitable:!!inWindow,
+          fuelMoisture:r.fm,relativeHumidity:r.rh,wind:r.wind,fbi:r.fbi
+        };
+      })
+    }
+  };
+}
+
+async function storeWeatherPackageFor(target){
+  if(!rows.length){
+    const s=$('weatherPackageStatus'); if(s)s.textContent='Upload a forecast first.';
+    return;
+  }
+  const pkg=buildWeatherPackage();
+  pkg.handoff={target,createdAt:new Date().toISOString()};
+  const packageText=JSON.stringify(pkg,null,2);
+  const s=$('weatherPackageStatus');
+
+  // Do not open a new IAP or SITREP. The operator may already have a draft open.
+  // Copy the package for one-click synchronisation in the currently open document.
+  try{
+    await navigator.clipboard.writeText(packageText);
+    if(s)s.textContent=target==='iap'
+      ? 'Weather copied. Return to the open IAP and select Synchronise Weather.'
+      : 'Weather copied. Return to the open Daily SITREP and select Synchronise Weather.';
+    return;
+  }catch(e){
+    // Clipboard may be blocked for local files. Download is the reliable fallback.
+    const blob=new Blob([packageText],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`FFOS_Weather_Package_${target}_${safeFileStamp()}.json`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    if(s)s.textContent=target==='iap'
+      ? 'Weather Package downloaded. Return to the open IAP, select Synchronise Weather, then choose the file.'
+      : 'Weather Package downloaded. Return to the open Daily SITREP, select Synchronise Weather, then choose the file.';
+  }
+}
+function exportWeatherPackage(){
+  if(!rows.length){const s=$('weatherPackageStatus'); if(s)s.textContent='Upload a forecast first.'; return;}
+  const packageData=buildWeatherPackage();
+  const blob=new Blob([JSON.stringify(packageData,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`FFOS_Weather_Package_${safeFileStamp()}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  const s=$('weatherPackageStatus'); if(s)s.textContent='Weather package exported.';
+}
+function renderAll(){computeIdealWindows();computeWindChanges();renderSummary();renderOperationalSummary();renderTimeline();renderDaily();renderIdealWindows();renderWindChanges();renderBriefingNotes();renderOperationalBrief();renderHourly();drawChart();}
+
+
+function renderFmDiagnostics(fmKey){
+  const vals=rows.map(r=>r.fm).filter(Number.isFinite);
+  const el=$('fmDiagnostics'); if(!el) return;
+  el.innerHTML = vals.length ? '' : `<span style="color:#fecaca">Fuel Moisture data not available in this forecast. Available columns: ${rawHeaders.join(', ')}</span>`;
+}
+
+
+function getLatLon(){
+  const latRaw = metadata['Input Lat'] ?? metadata['Latitude'] ?? metadata['Lat'] ?? metadata['lat'];
+  const lonRaw = metadata['Input Lon'] ?? metadata['Input Long'] ?? metadata['Longitude'] ?? metadata['Lon'] ?? metadata['Long'] ?? metadata['long'];
+  const lat = Number(latRaw), lon = Number(lonRaw);
+  return (Number.isFinite(lat) && Number.isFinite(lon)) ? {lat, lon} : null;
+}
+function locationHtml(){
+  const ll=getLatLon();
+  if(!ll) return `<div class="big">-</div><div class="small">Location not available · Grid elev ${htmlEscape(metadata['Grid Elev']||'-')} m</div>`;
+  const txt=`${ll.lat.toFixed(3)}, ${ll.lon.toFixed(3)}`;
+  const url=`https://www.google.com/maps?q=${ll.lat},${ll.lon}`;
+  return `<div class="big"><a class="locationLink" href="${url}" target="_blank" rel="noopener" title="Open forecast location in Google Maps">📍 ${txt}</a></div><div class="small">Click to open in Google Maps · Grid elev ${htmlEscape(metadata['Grid Elev']||'-')} m</div>`;
+}
+
+function renderSummary(){const peak=maxBy(rows,'fbi'), windy=maxBy(rows,'wind'), gusty=maxBy(rows,'gust'), dry=minBy(rows,'rh'), lowFM=minBy(rows,'fm'), worst=rows.map(r=>({r,c:concurrence(r)})).reduce((a,b)=>b.c.score>a.c.score?b:a,{r:{},c:{score:0,level:'normal',count:0,met:[]}});$('summary').innerHTML=`
+ <div class="card"><h3>Location</h3>${locationHtml()}</div>
+ <div class="card"><h3>Peak FBI</h3><div class="big">${fmt(peak.fbi)}</div><div class="small">${peak.date||'-'} ${peak.time||''}</div></div>
+ <div class="card"><h3>Worst concurrence</h3><div class="big"><span class="badge ${worst.c.level}">${levelLabel(worst.c.level)}</span></div><div class="small">${worst.c.count} triggers · ${worst.r.date||'-'} ${worst.r.time||''}</div></div>
+ <div class="card"><h3>Strongest wind</h3><div class="big">${fmt(windy.wind)} km/h</div><div class="small">Gust ${fmt(gusty.gust)} km/h</div></div>
+ <div class="card"><h3>Lowest RH</h3><div class="big">${fmt(dry.rh)}%</div><div class="small">${dry.date||'-'} ${dry.time||''}</div></div>
+ <div class="card"><h3>Lowest fuel moisture</h3><div class="big">${fmt(lowFM.fm)}%</div><div class="small">${lowFM.date||'-'} ${lowFM.time||''}</div></div>
+`;}
+function renderTimeline(){const tl=$('timeline');tl.innerHTML=rows.map((r,i)=>{const c=concurrence(r);return `<div class="seg ${c.level}" data-i="${i}"></div>`;}).join(''); attachTimelineHover('timeline','concurrence'); $('timelineLabels').innerHTML=rows.length?`<span>${rows[0].date} ${rows[0].time}</span><span>${rows[rows.length-1].date} ${rows[rows.length-1].time}</span>`:'';}
+function renderDaily(){$('daily').innerHTML='<thead><tr><th>Date</th><th>Concurrence</th><th>Trigger count</th><th>Peak FBI</th><th>Peak time</th><th>Max temp</th><th>Min RH</th><th>Max wind</th><th>Max gust</th><th>Min Fuel Moisture (%)</th><th>Avg Fuel Moisture (%)</th><th>Max Fuel Moisture (%)</th><th>Precip 50%</th></tr></thead><tbody>'+daily.map(d=>`<tr class="riskrow ${d.con.level}"><td>${d.date}</td><td><span class="badge ${d.con.level}">${levelLabel(d.con.level)}</span></td><td>${d.con.count}</td><td>${fmt(d.maxFBI)}</td><td>${d.peakRow.time}</td><td>${fmt(d.maxTemp)}</td><td>${fmt(d.minRH)}</td><td>${fmt(d.maxWind)}</td><td>${fmt(d.maxGust)}</td><td>${fmt(d.minFM)}</td><td>${fmt(d.avgFM)}</td><td>${fmt(d.maxFM)}</td><td>${fmt(d.precip)}</td></tr>`).join('')+'</tbody>';}
+function renderHourly(){$('hourly').innerHTML='<thead><tr><th>Date time</th><th>Fire Weather Concurrence</th><th>Trigger count</th><th>Trigger description</th><th>Ideal backburn window</th><th>Wind change</th><th>Fuel Moisture (%)</th><th>FBI</th><th>Temp</th><th>RH</th><th>Wind</th><th>Gust</th><th>DF</th><th>Flame</th></tr></thead><tbody>'+rows.map(r=>{const c=concurrence(r);return `<tr class="riskrow ${c.level}"><td>${r.date} ${r.time}</td><td><span class="badge ${c.level}">${levelLabel(c.level)}</span></td><td>${c.count}</td><td style="text-align:left">${triggerText(c)}</td><td>${r.idealWindow?'Yes':''}</td><td>${r.windChange?htmlEscape(r.windChange.summary):''}</td><td>${fmt(r.fm)}</td><td>${fmt(r.fbi)}</td><td>${fmt(r.temp)}</td><td>${fmt(r.rh)}</td><td>${fmt(r.wind)}</td><td>${fmt(r.gust)}</td><td>${fmt(r.df)}</td><td>${fmt(r.flame)}</td></tr>`;}).join('')+'</tbody>';}
+function makeToggles(){const box=$('paramToggles');box.innerHTML=paramDefs.map(p=>`<label><input type="checkbox" class="paramCheck" data-key="${p.key}"> ${p.label}</label>`).join('');document.querySelectorAll('.paramCheck').forEach(ch=>ch.onchange=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));drawChart();});applyDefaultGraph(false);}
+function applyDefaultGraph(draw=true){const defaultOn=new Set(['temp','rh','wind','fm','flame']);document.querySelectorAll('.paramCheck').forEach(ch=>{ch.checked=defaultOn.has(ch.dataset.key);});document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));if(draw)drawChart();}
+function selectedDefs(){return paramDefs.filter(p=>{const el=document.querySelector(`.paramCheck[data-key="${p.key}"]`);return el&&el.checked;});}
+function applyPreset(name,draw=true){document.querySelectorAll('.paramCheck').forEach(ch=>{const p=paramDefs.find(x=>x.key===ch.dataset.key);ch.checked=p.preset.includes(name);});if(draw)drawChart();}
+function drawChart(){const c=$('chart'),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#0b1220';ctx.fillRect(0,0,W,H);if(!rows.length)return;const selected=selectedDefs();if(!selected.length){ctx.fillStyle='#cbd5e1';ctx.font='15px system-ui';ctx.fillText('Select one or more parameters to display.',54,48);$('legend').innerHTML='';return;}const normalise=$('normalise').checked;const pad={l:58,r:28,t:28,b:62},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;const x=i=>pad.l+(rows.length<=1?0:i/(rows.length-1)*pw);ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.font='12px system-ui';for(let i=0;i<=4;i++){const y=pad.t+ph*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();}
+ const bandW=pw/Math.max(1,rows.length-1);rows.forEach((r,i)=>{const lev=concurrence(r).level;if(lev!=='normal'){ctx.fillStyle=lev==='elevated'?'rgba(234,179,8,.34)':lev==='high'?'rgba(249,115,22,.40)':'rgba(239,68,68,.48)';ctx.fillRect(x(i)-bandW/2,pad.t,bandW,ph);} if(r.idealWindow){ctx.fillStyle='rgba(34,197,94,.16)';ctx.fillRect(x(i)-bandW/2,pad.t,bandW,ph);}});
+ const scales={};selected.forEach(p=>{const vals=rows.map(r=>r[p.key]).filter(Number.isFinite);let min=Math.min(...vals),max=Math.max(...vals);if(!Number.isFinite(min)||!Number.isFinite(max)){min=0;max=1;}if(max===min)max=min+1;scales[p.key]={min,max};});let rawVals=rows.flatMap(r=>selected.map(p=>r[p.key])).filter(Number.isFinite);let rawMin=Math.min(0,...rawVals),rawMax=Math.max(...rawVals);if(rawMax===rawMin)rawMax=rawMin+1;const yRaw=v=>pad.t+ph-(v-rawMin)/(rawMax-rawMin)*ph;const yNorm=(v,p)=>{const sc=scales[p.key];return pad.t+ph-(v-sc.min)/(sc.max-sc.min)*ph;};ctx.fillStyle='#cbd5e1';ctx.fillText(normalise?'Normalised scale':'Raw value scale',pad.l,pad.t-10);ctx.fillText(normalise?'100':fmt(rawMax),8,pad.t+4);ctx.fillText(normalise?'0':fmt(rawMin),24,pad.t+ph);
+ selected.forEach((p,si)=>{ctx.lineWidth=2.2;ctx.strokeStyle=palette[si%palette.length];ctx.beginPath();let started=false;rows.forEach((r,i)=>{const v=r[p.key];if(!Number.isFinite(v)){started=false;return;}const yy=normalise?yNorm(v,p):yRaw(v);if(!started){ctx.moveTo(x(i),yy);started=true;}else ctx.lineTo(x(i),yy);});ctx.stroke();});ctx.strokeStyle='#475569';ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+ph);ctx.lineTo(W-pad.r,pad.t+ph);ctx.stroke();const step=Math.max(1,Math.floor(rows.length/7));ctx.fillStyle='#cbd5e1';for(let i=0;i<rows.length;i+=step){ctx.save();ctx.translate(x(i),H-16);ctx.rotate(-0.55);ctx.fillText(rows[i].date.slice(0,6)+' '+rows[i].time,0,0);ctx.restore();}$('legend').innerHTML=selected.map((p,i)=>`<span><i class="sw" style="background:${palette[i%palette.length]}"></i>${p.label}${p.unit?' ('+p.unit+')':''}${normalise?` · range ${fmt(scales[p.key].min)}–${fmt(scales[p.key].max)}`:''}</span>`).join('');}
+function chartPointFromEvent(ev){const c=$('chart'),rect=c.getBoundingClientRect(),W=c.width,pad={l:58,r:28,t:28,b:62},pw=W-pad.l-pad.r,sx=c.width/rect.width,mx=(ev.clientX-rect.left)*sx;if(!rows.length||mx<pad.l||mx>W-pad.r)return null;const idx=Math.max(0,Math.min(rows.length-1,Math.round((mx-pad.l)/pw*(rows.length-1))));return{idx,row:rows[idx],clientX:ev.clientX-rect.left,clientY:ev.clientY-rect.top};}
+function showTooltip(ev){const pt=chartPointFromEvent(ev),tip=$('tooltip');if(!pt){tip.style.display='none';return;}const selected=selectedDefs(),r=pt.row,c=concurrence(r);tip.innerHTML=`<div><strong>${r.date} ${r.time}</strong></div><div class="muted">${levelLabel(c.level)} · ${c.count} triggers</div><div class="muted" style="margin-bottom:5px">${triggerText(c)}${r.windChange?' · Wind change: '+r.windChange.summary:''}${r.idealWindowObj?' · Potential Back Burn Window: '+(r.idealWindowObj.windowName||'Window')+' ('+r.idealWindowObj.start.date+' '+r.idealWindowObj.start.time+' to '+r.idealWindowObj.end.date+' '+r.idealWindowObj.end.time+')':''}</div>`+selected.map(p=>`<div class="row"><span>${p.label}</span><strong>${fmt(r[p.key])}${p.unit?` ${p.unit}`:''}</strong></div>`).join('');tip.style.display='block';const wrap=$('chart').parentElement,tw=tip.offsetWidth,th=tip.offsetHeight;let left=pt.clientX+14,top=pt.clientY+14;if(left+tw>wrap.clientWidth)left=pt.clientX-tw-14;if(top+th>wrap.clientHeight)top=pt.clientY-th-14;tip.style.left=Math.max(4,left)+'px';tip.style.top=Math.max(4,top)+'px';}
+function htmlEscape(v){return String(v===undefined||v===null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function rowColour(level){return level==='critical'?'#fecaca':level==='high'?'#fed7aa':level==='elevated'?'#fef3c7':'#ffffff';}
+
+function downloadGraphA3PNG(){
+  if(!rows.length){showError('Upload a BoM forecast before exporting a graph.');return;}
+  const selected=selectedDefs();
+  if(!selected.length){showError('Select at least one graph parameter before exporting.');return;}
+  const normalise=$('normalise').checked;
+  const out=document.createElement('canvas');
+  // A3 landscape at roughly 300 dpi: 4961 × 3508 px.
+  out.width=4961; out.height=3508;
+  const ctx=out.getContext('2d');
+  const W=out.width,H=out.height;
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,W,270);
+  ctx.fillStyle='#ffffff'; ctx.font='bold 72px system-ui, Arial';
+  ctx.fillText('Bushfire Weather Briefing Dashboard',130,105);
+  ctx.font='38px system-ui, Arial';
+  const ll=getLatLon();
+  const loc=ll?`Location ${ll.lat.toFixed(3)}, ${ll.lon.toFixed(3)}`:'Uploaded BoM point forecast';
+  const mapsText=ll?`Google Maps: https://www.google.com/maps?q=${ll.lat},${ll.lon}`:'';
+  ctx.fillText(`${loc} · ${rows[0].date} ${rows[0].time} to ${rows[rows.length-1].date} ${rows[rows.length-1].time}`,130,175);
+  ctx.fillText(`Graph export · ${normalise?'Normalised scale':'Raw shared scale'} · selected parameters only`,130,225);
+  if(mapsText){ ctx.font='28px system-ui, Arial'; ctx.fillText(mapsText,130,260); }
+
+  const pad={l:310,r:170,t:430,b:360}, pw=W-pad.l-pad.r, ph=H-pad.t-pad.b;
+  const x=i=>pad.l+(rows.length<=1?0:i/(rows.length-1)*pw);
+  const paletteExport=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#db2777','#475569'];
+  const levelFill={elevated:'rgba(234,179,8,.22)',high:'rgba(249,115,22,.26)',critical:'rgba(239,68,68,.30)'};
+  const bandW=pw/Math.max(1,rows.length-1);
+
+  // Plot background and concurrence / backburn bands.
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(pad.l,pad.t,pw,ph);
+  rows.forEach((r,i)=>{
+    const lev=concurrence(r).level;
+    if(lev!=='normal'){ctx.fillStyle=levelFill[lev]||'rgba(51,65,85,.16)'; ctx.fillRect(x(i)-bandW/2,pad.t,bandW,ph);}
+    if(r.idealWindow){ctx.fillStyle='rgba(34,197,94,.18)'; ctx.fillRect(x(i)-bandW/2,pad.t,bandW,ph);}
+  });
+
+  const scales={};
+  selected.forEach(p=>{const vals=rows.map(r=>r[p.key]).filter(Number.isFinite);let min=Math.min(...vals),max=Math.max(...vals);if(!Number.isFinite(min)||!Number.isFinite(max)){min=0;max=1;}if(max===min)max=min+1;scales[p.key]={min,max};});
+  let rawVals=rows.flatMap(r=>selected.map(p=>r[p.key])).filter(Number.isFinite);
+  let rawMin=Math.min(0,...rawVals), rawMax=Math.max(...rawVals); if(rawMax===rawMin) rawMax=rawMin+1;
+  const yRaw=v=>pad.t+ph-(v-rawMin)/(rawMax-rawMin)*ph;
+  const yNorm=(v,p)=>{const sc=scales[p.key];return pad.t+ph-(v-sc.min)/(sc.max-sc.min)*ph;};
+  const yVal=(v,p)=>normalise?yNorm(v,p):yRaw(v);
+
+  // Grid, axes and axis numbers.
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=4; ctx.font='bold 38px system-ui, Arial'; ctx.fillStyle='#334155';
+  const ticks=8;
+  for(let i=0;i<=ticks;i++){
+    const y=pad.t+ph*i/ticks;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    const label=normalise ? String(Math.round((ticks-i)/ticks*100)) : fmt(rawMin+(rawMax-rawMin)*(ticks-i)/ticks);
+    ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(label,pad.l-25,y);
+  }
+  ctx.strokeStyle='#334155'; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,pad.t+ph); ctx.lineTo(W-pad.r,pad.t+ph); ctx.stroke();
+  ctx.save(); ctx.translate(90,pad.t+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillStyle='#0f172a'; ctx.font='bold 46px system-ui, Arial'; ctx.fillText(normalise?'Normalised value (0–100)':'Raw shared value scale',0,0); ctx.restore();
+
+  const approxTicks=14; const step=Math.max(1,Math.round(rows.length/approxTicks));
+  ctx.fillStyle='#334155'; ctx.font='bold 36px system-ui, Arial'; ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let i=0;i<rows.length;i+=step){
+    const xx=x(i); ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(xx,pad.t); ctx.lineTo(xx,pad.t+ph); ctx.stroke();
+    ctx.save(); ctx.translate(xx,pad.t+ph+34); ctx.rotate(-0.55); ctx.fillText(`${rows[i].date} ${rows[i].time}`,0,0); ctx.restore();
+  }
+
+  // Lines.
+  selected.forEach((p,si)=>{
+    ctx.lineWidth=10; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=paletteExport[si%paletteExport.length]; ctx.beginPath(); let started=false;
+    rows.forEach((r,i)=>{const v=r[p.key]; if(!Number.isFinite(v)){started=false; return;} const yy=yVal(v,p); if(!started){ctx.moveTo(x(i),yy); started=true;} else ctx.lineTo(x(i),yy);});
+    ctx.stroke();
+  });
+
+  // Value labels at sparse points plus min/max for each line.
+  const labelEvery=Math.max(1,Math.round(rows.length/8));
+  selected.forEach((p,si)=>{
+    const col=paletteExport[si%paletteExport.length];
+    const vals=rows.map((r,i)=>({i,v:r[p.key]})).filter(o=>Number.isFinite(o.v));
+    if(!vals.length) return;
+    const minObj=vals.reduce((a,b)=>b.v<a.v?b:a,vals[0]);
+    const maxObj=vals.reduce((a,b)=>b.v>a.v?b:a,vals[0]);
+    const labelIdx=new Set(vals.filter(o=>o.i%labelEvery===0).map(o=>o.i)); labelIdx.add(minObj.i); labelIdx.add(maxObj.i);
+    ctx.font='bold 32px system-ui, Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    [...labelIdx].sort((a,b)=>a-b).forEach(i=>{
+      const r=rows[i], v=r[p.key]; if(!Number.isFinite(v)) return;
+      const xx=x(i), yy=yVal(v,p), text=`${fmt(v)}${p.unit||''}`;
+      ctx.fillStyle='rgba(255,255,255,.86)';
+      const w=ctx.measureText(text).width+18;
+      ctx.fillRect(xx-w/2, yy-45-(si%3)*22, w, 34);
+      ctx.fillStyle=col; ctx.fillText(text,xx,yy-28-(si%3)*22);
+      ctx.beginPath(); ctx.arc(xx,yy,9,0,Math.PI*2); ctx.fill();
+    });
+  });
+
+  // Legend and notes.
+  let lx=pad.l, ly=305;
+  selected.forEach((p,si)=>{
+    const col=paletteExport[si%paletteExport.length]; ctx.fillStyle=col; ctx.fillRect(lx,ly-26,42,18);
+    ctx.fillStyle='#0f172a'; ctx.font='bold 38px system-ui, Arial'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    const label=`${p.label}${p.unit?' ('+p.unit+')':''} · range ${fmt(scales[p.key].min)}–${fmt(scales[p.key].max)}`;
+    ctx.fillText(label,lx+58,ly);
+    lx += Math.min(900, ctx.measureText(label).width+125);
+    if(lx>W-900){lx=pad.l; ly+=54;}
+  });
+  ctx.fillStyle='#334155'; ctx.font='30px system-ui, Arial'; ctx.textAlign='left';
+  ctx.fillText('Background: yellow/orange/red = Fire Weather Concurrence; green shading = Potential Back Burn Window.',pad.l,H-138);
+  ctx.fillText('Line labels are shown at selected intervals and at each selected parameter minimum/maximum.',pad.l,H-96);
+
+  // Operational title block for printed/shared A3 graphics.
+  const boxW=1220, boxH=220, boxX=W-pad.r-boxW, boxY=H-270;
+  ctx.fillStyle='rgba(15,23,42,.96)'; ctx.fillRect(boxX,boxY,boxW,boxH);
+  ctx.strokeStyle='#334155'; ctx.lineWidth=4; ctx.strokeRect(boxX,boxY,boxW,boxH);
+  ctx.fillStyle='#ffffff'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='bold 34px system-ui, Arial'; ctx.fillText('Bushfire Weather Briefing Dashboard',boxX+34,boxY+55);
+  ctx.font='28px system-ui, Arial';
+  ctx.fillText(loc,boxX+34,boxY+100);
+  ctx.fillText(`Forecast: ${rows[0].date} ${rows[0].time} to ${rows[rows.length-1].date} ${rows[rows.length-1].time}`,boxX+34,boxY+138);
+  ctx.fillText(`Generated: ${new Date().toLocaleString()} · Version 2.5.9`,boxX+34,boxY+176);
+  ctx.fillText('Developed by Jamie Carter, Forestry Corporation 2026',boxX+34,boxY+212);
+
+  out.toBlob(blob=>{
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download='FFOS_Weather_Graph_A3_v3_0.png'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  },'image/png');
+}
+
+function downloadHtmlAsXls(filename,title,headers,bodyRows){
+  const css='<style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:10pt}th{background:#1f2937;color:#fff;font-weight:bold}td,th{border:1px solid #999;padding:5px}h1{font-family:Arial,sans-serif}</style>';
+  const table='<table><thead><tr>'+headers.map(h=>`<th>${htmlEscape(h)}</th>`).join('')+'</tr></thead><tbody>'+bodyRows.join('')+'</tbody></table>';
+  const html=`<html><head><meta charset="utf-8">${css}</head><body><h1>${htmlEscape(title)}</h1>${table}</body></html>`;
+  const blob=new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function downloadPotentialBackBurnXLS(){
+  if(!rows.length){alert('Upload a BoM forecast CSV first.');return;} computeIdealWindows();
+  const headers=['Window','Start','End','Duration (h)','Fuel Moisture Range (%)','RH Range (%)','Temperature Range (°C)','Wind Speed Range (km/h)','Wind Variability','Wind Direction Range (°)','Max Gust (km/h)','FBI Range','Highest Concurrence','Criteria Used','Comments'];
+  const body=idealWindows.length?idealWindows.map((w,i)=>`<tr style="background:#dcfce7"><td>${htmlEscape(w.windowName||('Window '+(i+1)))}</td><td>${htmlEscape(w.start.date+' '+w.start.time)}</td><td>${htmlEscape(w.end.date+' '+w.end.time)}</td><td>${w.hours}</td><td>${fmt(w.minFM)}–${fmt(w.maxFM)}</td><td>${fmt(w.minRH)}–${fmt(w.maxRH)}</td><td>${fmt(w.minTemp)}–${fmt(w.maxTemp)}</td><td>${fmt(w.minWind)}–${fmt(w.maxWind)}</td><td>${htmlEscape(w.windVariability)}</td><td>${fmt(w.windDirRange)}</td><td>${fmt(w.maxGust)}</td><td>${fmt(w.minFBI)}–${fmt(w.maxFBI)}</td><td>${levelLabel(w.maxConcurrence.level)} (${w.maxConcurrence.count})</td><td>${htmlEscape(w.rule)}</td><td>Potential Back Burn Window based on selected criteria</td></tr>`):['<tr><td colspan="15">No Potential Back Burn Windows found using current settings.</td></tr>'];
+  downloadHtmlAsXls('Potential Back Burn Windows.xls','Potential Back Burn Windows',headers,body);
+}
+function downloadHighlightedCSV(){
+  if(!rows.length){alert('Upload a BoM forecast CSV first.');return;} computeIdealWindows();
+  const headers=[...rawHeaders,'Parsed Fuel Moisture (%)','Fire Weather Concurrence','Trigger Count','Trigger Description','Potential Back Burn Window','Wind Change'];
+  const body=rows.map(r=>{const c=concurrence(r); const vals=rawHeaders.map(h=>r.raw?.[h]??''); vals.push(fmt(r.fm),levelLabel(c.level),c.count,triggerText(c),r.idealWindow?'Yes':'',r.windChange?r.windChange.summary:''); return `<tr style="background:${rowColour(c.level)}">`+vals.map(v=>`<td>${htmlEscape(v)}</td>`).join('')+'</tr>';});
+  downloadHtmlAsXls('BoM_fire_weather_concurrence_highlighted.xls','BoM Fire Weather Concurrence Analysis',headers,body);
+}
+
+
+function storeForecastForCalculator(text, filename){
+  window.lastForecastCsvText=String(text||'');
+  window.lastForecastCsvName=String(filename||'BoM forecast.csv');
+  try{
+    localStorage.setItem('BWB_lastForecastCsvText',window.lastForecastCsvText);
+    localStorage.setItem('BWB_lastForecastCsvName',window.lastForecastCsvName);
+    localStorage.setItem('BWB_lastForecastCsvSavedAt',new Date().toISOString());
+  }catch(ex){
+    // localStorage may be unavailable for file:// pages in some locked-down browser environments.
+    // The openForestCalculator() postMessage fallback below still transfers to the calculator window.
+  }
+}
+
+function pushForecastToCalculator(win){
+  const text=window.lastForecastCsvText||'';
+  if(!win || !text) return;
+  const payload={type:'BWB_FORECAST_CSV',text:text,filename:window.lastForecastCsvName||'BoM forecast.csv',savedAt:new Date().toISOString()};
+  let tries=0;
+  const timer=setInterval(()=>{
+    tries++;
+    try{ win.postMessage(payload,'*'); }catch(ex){}
+    if(tries>=12) clearInterval(timer);
+  },450);
+}
+
+function openForestCalculator(){
+  const calcFile='../Fire Behaviour/index.html?fromDashboard=1';
+  try{
+    const win=window.open(calcFile,'_blank');
+    if(win){
+      pushForecastToCalculator(win);
+    }else{
+      window.location.href=calcFile;
+    }
+  }catch(ex){
+    alert('Could not open the Forest Fire Behaviour Calculator. Make sure Fire_Behaviour_Mobile_Forest_v1_5_1.html is in the same folder as this dashboard. '+ex.message);
+  }
+}
+
+function showAbout(){ $('aboutOverlay')?.classList.add('show'); }
+function hideAbout(){ $('aboutOverlay')?.classList.remove('show'); }
+
+function downloadBriefingNotes(){
+  const el=$('briefingNotes');
+  const text=(el&&el.value?el.value:'Upload a BoM point forecast CSV to generate briefing notes.');
+  const stamp=new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
+  const blob=new Blob([text+'\n'],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`Bushfire_Weather_Briefing_Notes_${stamp}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+function refreshIfLoaded(){if(rows.length){summarise();renderAll();}}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const txt=String(rd.result||''); storeForecastForCalculator(txt,f.name); $('err').classList.add('hidden');load(txt)}catch(ex){$('err').textContent=ex.message;$('err').classList.remove('hidden')}};rd.readAsText(f);});
+$('chart').addEventListener('mousemove',showTooltip);$('chart').addEventListener('mouseleave',()=>{$('tooltip').style.display='none';});
+['windDirThreshold','windSpeedThreshold','windLookback'].forEach(id=>$(id)?.addEventListener('input',refreshIfLoaded));
+$('copyBriefing')?.addEventListener('click',()=>{const el=$('briefingNotes'); if(el){el.select(); document.execCommand('copy');}});
+$('generateOperationalBrief')?.addEventListener('click',()=>{renderOperationalBrief(); const s=$('weatherPackageStatus'); if(s)s.textContent='Operational brief regenerated.';});
+$('copyOperationalBrief')?.addEventListener('click',()=>{const el=$('operationalBrief'); if(el){el.select(); document.execCommand('copy'); const s=$('weatherPackageStatus'); if(s)s.textContent='Operational brief copied.';}});
+$('downloadOperationalBrief')?.addEventListener('click',()=>downloadText(`FFOS_Operational_Weather_Brief_${safeFileStamp()}.txt`,$('operationalBrief')?.value||buildOperationalBrief()));
+$('exportWeatherPackage')?.addEventListener('click',exportWeatherPackage);
+$('sendWeatherToIAP')?.addEventListener('click',()=>storeWeatherPackageFor('iap'));
+$('sendWeatherToSITREP')?.addEventListener('click',()=>storeWeatherPackageFor('sitrep'));
+
+$('downloadBriefing')?.addEventListener('click',downloadBriefingNotes);$('aboutBtn')?.addEventListener('click',showAbout);$('aboutClose')?.addEventListener('click',hideAbout);$('aboutOverlay')?.addEventListener('click',e=>{if(e.target&&e.target.id==='aboutOverlay')hideAbout();});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideAbout();});
+$('downloadHighlighted').onclick=downloadHighlightedCSV;$('downloadPotential').onclick=downloadPotentialBackBurnXLS;$('downloadGraphA3').onclick=downloadGraphA3PNG;$('resetDefaults').onclick=resetDefaults;$('openForestCalc').onclick=openForestCalculator;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active'); if(b.dataset.preset==='Default') applyDefaultGraph(); else applyPreset(b.dataset.preset);});
+$('allOn').onclick=()=>{document.querySelectorAll('.paramCheck').forEach(ch=>ch.checked=true);document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));drawChart();};$('allOff').onclick=()=>{document.querySelectorAll('.paramCheck').forEach(ch=>ch.checked=false);document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));drawChart();};$('normalise').onchange=drawChart;
+controlsHTML();idealControlsHTML();makeToggles();
+</script>
+</body></html>

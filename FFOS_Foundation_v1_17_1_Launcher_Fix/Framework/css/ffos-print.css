@@ -1,0 +1,31 @@
+@media print{body{background:#fff}.ffos-no-print{display:none!important}.ffos-shell{max-width:none;padding:0}.ffos-card{box-shadow:none}}
+
+/* FFOS Publisher v1.0 */
+.ffos-publication-host{display:none}
+@media print{
+  body.ffos-publishing > *:not(#ffosPublicationHost){
+    display:none!important;
+  }
+  body.ffos-publishing{
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+    overflow:visible!important;
+  }
+  body.ffos-publishing #ffosPublicationHost{
+    display:block!important;
+    position:static!important;
+    width:auto!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+  }
+  body.ffos-publishing #ffosPublicationHost .ffos-publication-clone{
+    display:block!important;
+    position:relative!important;
+    margin:0!important;
+    transform:none!important;
+    box-shadow:none!important;
+  }
+}

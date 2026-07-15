@@ -1,0 +1,1 @@
+.ffos-field{display:flex;flex-direction:column;gap:6px}.ffos-field label{font-weight:700}.ffos-input,.ffos-select,.ffos-textarea{width:100%;border:1px solid var(--ffos-grey-300);border-radius:8px;padding:10px 12px;font:inherit;background:#fff}.ffos-input:focus,.ffos-select:focus,.ffos-textarea:focus{outline:3px solid rgba(45,111,159,.15);border-color:var(--ffos-blue)}
